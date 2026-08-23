@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import InlineCta from "./InlineCta";
 
 type CheckStatus = "pass" | "warn" | "fail";
 
@@ -228,6 +229,8 @@ export default function CompetitorCompare() {
             </div>
           )}
         </div>
+
+        <InlineCta text="Schon gesehen, wo du stehst? Lass es uns gemeinsam verbessern." />
       </div>
     </section>
   );

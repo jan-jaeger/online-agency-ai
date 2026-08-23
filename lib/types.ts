@@ -15,11 +15,18 @@ export interface FunnelContact {
   company: string;
 }
 
+/** Kontext aus der Live-Analyse, falls die Anfrage von dort kommt (statt vom regulären 4-Schritte-Funnel) */
+export interface AnalysisContext {
+  url: string;
+  score: number;
+}
+
 export interface FunnelPayload {
   goal: FunnelGoal | null;
   speed: FunnelSpeed | null;
   budget: FunnelBudget | null;
   contact: FunnelContact;
   submittedAt: string;
-  source: "online-agency.ai-landingpage";
+  source: "online-agency.ai-landingpage" | "online-agency.ai-live-analyzer";
+  analysisContext?: AnalysisContext;
 }

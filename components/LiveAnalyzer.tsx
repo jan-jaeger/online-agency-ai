@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { submitFunnelToWebhook } from "@/lib/submitFunnel";
 
 type CheckStatus = "pass" | "warn" | "fail";
 
@@ -35,6 +36,11 @@ export default function LiveAnalyzer() {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
+  const [leadName, setLeadName] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadStatus, setLeadStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -42,6 +48,9 @@ export default function LiveAnalyzer() {
 
     setLoading(true);
     setResult(null);
+    setLeadStatus("idle");
+    setLeadName("");
+    setLeadEmail("");
 
     try {
       const res = await fetch("/api/analyze", {
@@ -56,6 +65,33 @@ export default function LiveAnalyzer() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLeadSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!leadName.trim() || !leadEmail.trim() || leadStatus === "sending") return;
+
+    setLeadStatus("sending");
+
+    const { ok } = await submitFunnelToWebhook({
+      goal: null,
+      speed: null,
+      budget: null,
+      contact: {
+        name: leadName.trim(),
+        email: leadEmail.trim(),
+        phone: "",
+        company: "",
+      },
+      submittedAt: new Date().toISOString(),
+      source: "online-agency.ai-live-analyzer",
+      analysisContext:
+        result?.ok && result.url && typeof result.score === "number"
+          ? { url: result.url, score: result.score }
+          : undefined,
+    });
+
+    setLeadStatus(ok ? "sent" : "error");
   };
 
   return (
@@ -171,10 +207,83 @@ export default function LiveAnalyzer() {
 
           <p className="mt-5 text-[12.5px] leading-relaxed text-white/45">
             Das ist die technische Basis-Analyse — automatisiert, in Sekunden.
-            Für Conversion, GEO-Sichtbarkeit und die vollständige Umsetzung
-            schaut sich dein persönlicher Ansprechpartner das Ergebnis danach
-            noch einmal im Detail an.
           </p>
+
+          {(() => {
+            const issueCount = result.checks.filter(
+              (c) => c.status !== "pass"
+            ).length;
+
+            if (leadStatus === "sent") {
+              return (
+                <div className="mt-5 rounded-xl border border-signal-500/30 bg-signal-500/[0.06] px-5 py-5 text-center">
+                  <p className="font-mono text-[13px] text-signal-400">
+                    ✓ Angekommen — dein persönlicher Ansprechpartner meldet
+                    sich innerhalb von 48 Std. bei dir.
+                  </p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="mt-5 rounded-xl border border-signal-500/25 bg-signal-500/[0.05] px-5 py-5">
+                <p className="font-mono text-[13.5px] font-semibold text-white/90">
+                  {issueCount > 0
+                    ? `${issueCount} ${
+                        issueCount === 1 ? "Punkt" : "Punkte"
+                      } gefunden, die sich lohnen zu beheben.`
+                    : "Solide Basis — für den Feinschliff (Conversion, GEO) schauen wir gerne genauer hin."}
+                </p>
+                <p className="mt-1.5 text-[12.5px] text-white/50">
+                  Name und E-Mail reichen — dein persönlicher Ansprechpartner
+                  meldet sich mit einem konkreten Plan für{" "}
+                  <span className="text-white/70">{result.url}</span>.
+                </p>
+
+                <form
+                  onSubmit={handleLeadSubmit}
+                  className="mt-4 flex flex-col gap-2.5 sm:flex-row"
+                >
+                  <input
+                    type="text"
+                    value={leadName}
+                    onChange={(e) => setLeadName(e.target.value)}
+                    placeholder="Dein Name"
+                    required
+                    data-cursor-hover
+                    className="w-full flex-1 rounded-lg border border-white/15 bg-void-900 px-3.5 py-2.5 font-mono text-[12.5px] text-white placeholder:text-white/25 outline-none transition-colors focus:border-signal-500"
+                  />
+                  <input
+                    type="email"
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    placeholder="deine@email.de"
+                    required
+                    data-cursor-hover
+                    className="w-full flex-1 rounded-lg border border-white/15 bg-void-900 px-3.5 py-2.5 font-mono text-[12.5px] text-white placeholder:text-white/25 outline-none transition-colors focus:border-signal-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={
+                      leadStatus === "sending" ||
+                      !leadName.trim() ||
+                      !leadEmail.trim()
+                    }
+                    data-cursor-hover
+                    className="shrink-0 rounded-lg bg-signal-500 px-5 py-2.5 font-mono text-[12.5px] font-bold text-void-950 shadow-glow-sm transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                  >
+                    {leadStatus === "sending" ? "Sende…" : "Plan anfordern"}
+                  </button>
+                </form>
+
+                {leadStatus === "error" && (
+                  <p className="mt-2.5 font-mono text-[11.5px] text-red-400">
+                    Da ist etwas schiefgelaufen — bitte nochmal versuchen.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>

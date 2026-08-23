@@ -1,3 +1,5 @@
+import InlineCta from "./InlineCta";
+
 const CARDS = [
   {
     eyebrow: "Option A",
@@ -110,6 +112,8 @@ export default function ComparisonMatrix() {
             </div>
           ))}
         </div>
+
+        <InlineCta text="Überzeugt? Dein persönlicher Ansprechpartner meldet sich in 48 Std." />
       </div>
     </section>
   );

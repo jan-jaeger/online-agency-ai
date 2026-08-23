@@ -20,9 +20,18 @@ export default function ExitIntentModal() {
     const pageLoadTime = Date.now();
     let triggered = false;
 
-    const handleMouseLeave = (e: MouseEvent) => {
+    const handleMouseOut = (e: MouseEvent) => {
       if (triggered) return;
-      if (e.clientY > 0) return; // Cursor verlässt nicht über den oberen Rand
+
+      // relatedTarget (bzw. das ältere toElement als Fallback) ist nur dann
+      // null, wenn die Maus das Browser-Fenster wirklich komplett verlassen
+      // hat — nicht bloß zu einem anderen Element auf der Seite gewechselt
+      // ist. Das ist deutlich zuverlässiger browserübergreifend als
+      // "mouseleave" direkt auf document.
+      const relatedTarget = e.relatedTarget ?? (e as unknown as { toElement?: Element | null }).toElement;
+      if (relatedTarget !== null && relatedTarget !== undefined) return;
+
+      if (e.clientY > 10) return; // nur wenn Richtung oberer Rand verlassen
       if (Date.now() - pageLoadTime < MIN_TIME_ON_PAGE_MS) return; // zu früh, kein echtes "will gehen"
 
       triggered = true;
@@ -30,8 +39,8 @@ export default function ExitIntentModal() {
       setVisible(true);
     };
 
-    document.addEventListener("mouseleave", handleMouseLeave);
-    return () => document.removeEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("mouseout", handleMouseOut);
+    return () => document.removeEventListener("mouseout", handleMouseOut);
   }, []);
 
   const close = () => setVisible(false);

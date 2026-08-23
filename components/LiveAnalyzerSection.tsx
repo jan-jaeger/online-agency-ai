@@ -2,7 +2,7 @@ import LiveAnalyzer from "./LiveAnalyzer";
 
 export default function LiveAnalyzerSection() {
   return (
-    <section className="relative py-24 sm:py-32">
+    <section id="live-analyse" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <div

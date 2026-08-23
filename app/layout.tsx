@@ -7,6 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
+import SectionNav from "@/components/SectionNav";
 import { applySeoOverride } from "@/lib/seoOverrides";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -138,6 +139,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-void-900 text-white selection:bg-signal-500/30">
         <ScrollProgress />
+        <SectionNav />
         <JsonLd />
         <MouseGlow />
         <CustomCursor />

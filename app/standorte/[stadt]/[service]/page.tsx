@@ -40,7 +40,7 @@ export function generateMetadata({
   const canonicalPath = `/standorte/${location.slug}/${service.slug}`;
 
   const seo = applySeoOverride(canonicalPath, {
-    title: `${service.shortName} in ${location.name}`,
+    title: `${service.titleName} Agentur ${location.name}`,
     description: service.description(location.name),
     keywords: service.keywords(location.name),
   });

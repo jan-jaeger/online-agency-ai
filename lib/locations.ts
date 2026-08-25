@@ -36,6 +36,48 @@ export const LOCATIONS: Location[] = [
       "Hechingen ist als „Medical Valley Hechingen“ bekannt — ein Kompetenznetzwerk mit über 60 Medizintechnik-Unternehmen und Zulieferern.",
   },
   {
+    slug: "albstadt",
+    name: "Albstadt",
+    region: "Zollernalbkreis, Baden-Württemberg",
+    localContext:
+      "Albstadt ist Heimat von Weltmarktführern in Textilindustrie und Werkzeugbau (u.a. Gühring, Mey) sowie starkem Maschinenbau im Zollernalbkreis.",
+  },
+  {
+    slug: "tuebingen",
+    name: "Tübingen",
+    region: "Landkreis Tübingen, Baden-Württemberg",
+    localContext:
+      "Tübingen ist Deutschlands Biotech-Hotspot (u.a. CureVac) und Sitz von Cyber Valley, Europas größtem KI-Forschungszentrum.",
+  },
+  {
+    slug: "freiburg",
+    name: "Freiburg",
+    region: "Stadtkreis Freiburg, Baden-Württemberg",
+    localContext:
+      "Freiburg ist Wissenschafts- und Umwelttechnik-Hotspot mit starker Medizintechnik-Szene, getrieben von Universität und Forschungsinstituten.",
+  },
+  {
+    slug: "empfingen",
+    name: "Empfingen",
+    region: "Landkreis Freudenstadt, Baden-Württemberg",
+    localContext:
+      "Empfingen wächst stetig mit neuen Gewerbegebieten nahe der A81 — kleinere, wachsende Betriebe mit viel Entwicklungspotenzial.",
+  },
+  {
+    slug: "sulz",
+    name: "Sulz am Neckar",
+    region: "Landkreis Rottweil, Baden-Württemberg",
+    localContext:
+      "Sulz am Neckar punktet mit direkter A81- und Bahnanbindung (Stuttgart–Zürich) und einer breiten Basis mittelständischer Betriebe.",
+  },
+  {
+    slug: "zollernalbkreis",
+    name: "Zollernalbkreis",
+    region: "Baden-Württemberg",
+    localContext:
+      "Der Zollernalbkreis ist geprägt von Weltmarktführern in Maschinenbau, Feinmechanik und Medizintechnik — starker Mittelstand auf der Schwäbischen Alb.",
+  },
+  {
     slug: "mallorca",
     name: "Mallorca",
     region: "Balearen, Spanien",

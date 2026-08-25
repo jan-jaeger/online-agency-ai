@@ -99,6 +99,20 @@ export const LOCATIONS: Location[] = [
       "Sylts Wirtschaft ist fast vollständig vom Tourismus geprägt – exklusives Reiseziel mit hohem Anspruch an digitale Präsenz von Hotellerie und Gastronomie.",
   },
   {
+    slug: "zuerich",
+    name: "Zürich",
+    region: "Schweiz",
+    localContext:
+      "Zürich ist mit rund 260 Banken der größte Finanzplatz der Schweiz — ergänzt durch starke Tech-, Versicherungs- und Pharmabranchen.",
+  },
+  {
+    slug: "basel",
+    name: "Basel",
+    region: "Schweiz",
+    localContext:
+      "Basel ist weltweit führender Life-Sciences-Standort mit über 800 Unternehmen — Sitz von Novartis, Roche und Lonza.",
+  },
+  {
     slug: "dubai",
     name: "Dubai",
     region: "Vereinigte Arabische Emirate",

@@ -7,14 +7,12 @@ import type { FunnelPayload, ReportRequestPayload } from "./types";
  *  - anfrage_gesendet     Anfrage über den 4-Schritte-Funnel
  *  - bericht_angefordert  ausführlicher Bericht gegen E-Mail (Analyse oder Vergleich) – geht
  *                         über /api/bericht (Server), damit die Bremse pro IP greift
- * Ohne Webhook-Adresse: nur Ausgabe in der Konsole, kein Netzwerkaufruf.
+ * Ohne Webhook-Adresse: kein Versand (nur für lokale Tests) – die Anfrage geht dann verloren.
+ * Keine Konsolen-Ausgabe von Formulardaten.
  * Aufbau der Felder und E-Mail-Vorlage: VEROEFFENTLICHUNG.md, vorlagen/bericht-email.html
  */
 async function send(payload: object): Promise<{ ok: boolean }> {
   const webhookUrl = process.env.NEXT_PUBLIC_MAKE_WEBHOOK_URL;
-
-  // eslint-disable-next-line no-console
-  console.log("[online-Agency.ai] Webhook-Payload (JSON):", JSON.stringify(payload, null, 2));
 
   if (!webhookUrl) {
     await new Promise((resolve) => setTimeout(resolve, 900));

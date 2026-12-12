@@ -12,7 +12,15 @@ werden muss, damit Bericht, Termine und Messung live funktionieren.
 | `bookingConsent` | [PLATZHALTER …] | genauer Name des Buchungsdienstes in Usercentrics |
 | `showResultExamples` | false | erst auf `true`, wenn echte, freigegebene anonyme Beispiele vorliegen |
 
-Dazu in `components/home/HomeJsonLd.tsx` die Foto-URL (`[PLATZHALTER Foto-URL]`).
+Solange `bookingUrl` ein Platzhalter ist, ist der Termin-Block überall ausgeblendet: Nach
+«Bericht anfordern» steht stattdessen «Wir melden uns innerhalb von 48 Stunden.», auf der
+Danke-Seite und nach dem Marken-Check entfällt er (dort steht die 48-Stunden-Zusage schon).
+Sobald der Link eingetragen ist, erscheint der Block automatisch. Ohne `bookingConsent` gibt es
+nur den Link «Termin wählen», keinen eingebetteten Kalender. Vor dem Einschalten Cal.com in
+Usercentrics anlegen (4b) und in der Datenschutzerklärung ergänzen (5).
+
+Foto und Profil-Links (LinkedIn usw.) in `components/home/HomeJsonLd.tsx` sind derzeit
+weggelassen. Bei Bedarf dort als `image` und `sameAs` bei der Person ergänzen.
 
 Weitere Einstellungen in `lib/site.ts`:
 - `ONLINE_ZEITEN`: wann im Kopf «Team online» erscheint. Standard Mo–Fr 9–17 Uhr, Europe/Berlin.
@@ -22,7 +30,7 @@ Weitere Einstellungen in `lib/site.ts`:
 ## 2. Make.com
 
 Webhook-Adresse beim Hoster als `NEXT_PUBLIC_MAKE_WEBHOOK_URL` und `MAKE_WEBHOOK_URL`
-(gleicher Wert, siehe Abschnitt 6). Ohne Variable wird nur simuliert (Ausgabe in der Konsole).
+(gleicher Wert, siehe Abschnitt 6). Ohne Variable wird nur simuliert: Der Besucher sieht «gesendet», die Anfrage geht aber verloren. Formulardaten werden nie in die Konsole geschrieben.
 - Funnel (`anfrage_gesendet`): direkt aus dem Browser, `NEXT_PUBLIC_MAKE_WEBHOOK_URL`.
 - Bericht (`bericht_angefordert`) und Marken-Check: über unseren Server (`/api/bericht`,
   `/api/marken-check`, mit Bremse pro IP), `MAKE_WEBHOOK_URL`, ersatzweise
@@ -317,12 +325,14 @@ ergänzen und die neue Fassung auf `/datenschutz` übernehmen:
 | Ereignis-Messung in Google Analytics bzw. Google Ads | Nach Einwilligung werden Ereignisse wie `analyse_gestartet`, `bericht_angefordert`, `marken_check_angefordert`, `funnel_schritt_1–4`, `anfrage_gesendet`, `termin_gebucht` und `sidekick_klick` mit Geräte- und Nutzungsdaten an Google übertragen. Google Consent Mode v2 ist im Einsatz (Standard «abgelehnt», Update nach Einwilligung, Widerruf wirkt sofort). Rückkehr von Cal.com über `/danke?termin=gebucht`; Buchungsdaten in der Adresse werden sofort entfernt. |
 | Usercentrics (Einwilligungsverwaltung), falls nicht enthalten | Einwilligungsentscheidung, Zeitpunkt, Geräte- und Browserdaten sowie IP-Adresse werden zum Nachweis der Einwilligung an Usercentrics übermittelt. |
 | Bericht per E-Mail | E-Mail-Adresse und Prüfergebnis werden für den Versand des Berichts genutzt; sie gehen über unseren Server (Hoster) an Make.com. Speicherdauer festlegen. `[PLATZHALTER Speicherdauer]` |
+| **Hubspot CRM entfernen** | Die heutige Datenschutzerklärung enthält einen Abschnitt «Hubspot CRM». Die Seite nutzt HubSpot nicht – im eRecht24-Generator abwählen. |
 | Schutz vor Missbrauch (Bremse pro IP) | Bei Analyse, Vergleich, Bericht und Marken-Check wird aus der IP-Adresse ein Prüfwert gebildet (SHA-256, täglich wechselnd), um höchstens 10 Nutzungen pro Stunde bzw. 30 pro Tag zuzulassen. Der Prüfwert verfällt nach spätestens 24 Stunden; die IP selbst wird nicht gespeichert. Falls Upstash genutzt wird: Upstash (Speicher, Region EU) ergänzen. |
 
-Die Einwilligungs- und Hinweistexte auf der Seite sind als `[PLATZHALTER Datenschutz prüfen]`
-markiert (Bericht-Formular `components/lead/ReportForm.tsx`, Marken-Check
-`components/lead/MarkenCheck.tsx` mit Text in `lib/markenCheck.ts`, Funnel `components/FunnelForm.tsx`,
-Terminbuchung `components/lead/Booking.tsx`). Das Häkchen beim Bericht ist nie vorausgewählt;
+Die Einwilligungs- und Hinweistexte auf der Seite sind endgültig formuliert (Dezember 2026, ohne
+Markierung): Bericht-Formular `components/lead/ReportForm.tsx` (nennt «unseren Server und den
+Automatisierungsdienst Make.com»), Marken-Check `components/lead/MarkenCheck.tsx` mit Text in
+`lib/markenCheck.ts`, Funnel `components/FunnelForm.tsx`, Terminbuchung `components/lead/Booking.tsx`
+(nur sichtbar, wenn ein Termin-Link gesetzt ist). Bitte bei der eRecht24-Prüfung abgleichen. Das Häkchen beim Bericht ist nie vorausgewählt;
 der Text wird mit jeder Bericht-Anfrage wörtlich mitgeschickt (Nachweis). Der Funnel hat
 bewusst kein Häkchen, sondern einen Hinweis (Anfrage auf Wunsch der Person) – bitte bei der
 Prüfung bestätigen. Es öffnen sich keine Pop-ups von selbst.

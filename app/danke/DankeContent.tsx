@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Booking from "@/components/lead/Booking";
 import { RoleGroup } from "@/components/ui/RoleAvatar";
-import { SITE } from "@/lib/site";
+import { SITE, terminAktiv } from "@/lib/site";
 import { meldeTermin } from "@/lib/track";
 
 const NEXT = [
@@ -85,9 +85,11 @@ export default function DankeContent() {
               </li>
             ))}
           </ol>
-          <div className="ca-panel mt-14 rounded-md border border-line bg-ink-800 p-6 sm:p-8">
-            <Booking context="danke" />
-          </div>
+          {terminAktiv && (
+            <div className="ca-panel mt-14 rounded-md border border-line bg-ink-800 p-6 sm:p-8">
+              <Booking context="danke" />
+            </div>
+          )}
         </div>
         <aside className="lg:col-span-4 lg:col-start-9">
           <div className="flex items-center gap-4">

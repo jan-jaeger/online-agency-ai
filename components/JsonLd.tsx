@@ -21,10 +21,12 @@ const professionalServiceSchema = {
   // standortunabhängig und betreut Kunden international, nicht nur
   // in Deutschland — eine feste Länder-Einschränkung wäre hier nicht
   // mehr zutreffend.
-  employee: {
+  // Jan Jäger nur als Gründer (wie auf der Startseite), ohne Anschrift
+  founder: {
     "@type": "Person",
-    name: "Jan J.",
-    jobTitle: "Persönlicher Ansprechpartner",
+    "@id": `${SITE_URL}/#jan-jaeger`,
+    name: "Jan Jäger",
+    jobTitle: "Gründer",
   },
   makesOffer: [
     {

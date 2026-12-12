@@ -12,7 +12,6 @@ import {
 import { submitFunnelToWebhook } from "@/lib/submitFunnel";
 import type { FunnelPrefill } from "@/lib/funnelBus";
 import { SITE } from "@/lib/site";
-import Placeholder from "@/components/ui/Placeholder";
 import { leadSource } from "@/lib/leadSource";
 import { track, type TrackEvent } from "@/lib/track";
 
@@ -525,7 +524,7 @@ export default function FunnelForm({
               <a href="/datenschutz" className="underline underline-offset-4">
                 Datenschutzerklärung
               </a>
-              . <Placeholder>[PLATZHALTER Datenschutz prüfen]</Placeholder>
+              .
             </p>
             {error && (
               <p role="alert" className={`mt-4 text-small ${t.err}`}>

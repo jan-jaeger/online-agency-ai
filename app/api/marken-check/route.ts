@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
   const webhookUrl = process.env.MAKE_WEBHOOK_URL || process.env.NEXT_PUBLIC_MAKE_WEBHOOK_URL;
   if (!webhookUrl) {
     // eslint-disable-next-line no-console
-    console.log("[online-Agency.ai] Marken-Check (kein Webhook gesetzt):", JSON.stringify(daten, null, 2));
+    console.warn("[online-Agency.ai] Marken-Check: kein Webhook gesetzt, Anfrage nicht weitergeleitet.");
     return NextResponse.json({ ok: true });
   }
 

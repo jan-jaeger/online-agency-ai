@@ -3,12 +3,11 @@
 import GrenzeHinweis from "@/components/lead/GrenzeHinweis";
 import { ChangeEvent, DragEvent, FormEvent, useEffect, useId, useRef, useState } from "react";
 import Arrow from "@/components/ui/Arrow";
-import Placeholder from "@/components/ui/Placeholder";
 import Booking from "./Booking";
 import { leadSource } from "@/lib/leadSource";
 import { ACCEPT, MARKEN_CONSENT_TEXT, pruefeLogo } from "@/lib/markenCheck";
 import { track } from "@/lib/track";
-import { SITE } from "@/lib/site";
+import { SITE, terminAktiv } from "@/lib/site";
 import { btnPrimary, inputDark, labelDark } from "@/lib/ui";
 
 const TEXT = "Wir schauen uns deinen ersten Eindruck an und schicken dir innerhalb von 48 Stunden eine ehrliche Einschätzung.";
@@ -128,9 +127,11 @@ export default function MarkenCheck({ quelle, kompakt = false }: { quelle: strin
         <p className="font-mono text-mono-sm text-signal">Angefordert</p>
         <p className="mt-2 text-h3 font-semibold text-fg">Danke, {vorname.trim()}. Deine Einschätzung kommt innerhalb von 48 Stunden an {email.trim()}.</p>
         <p className="mt-2 text-small text-fg-muted">Falls nichts ankommt, schau bitte im Spam-Ordner nach oder schreib an {SITE.email}.</p>
-        <div className="mt-8 border-t border-line pt-8">
-          <Booking context="marken_check" />
-        </div>
+        {terminAktiv && (
+          <div className="mt-8 border-t border-line pt-8">
+            <Booking context="marken_check" />
+          </div>
+        )}
       </div>
     );
   }
@@ -315,7 +316,7 @@ export default function MarkenCheck({ quelle, kompakt = false }: { quelle: strin
           <a href="/datenschutz" className="text-fg underline underline-offset-4 hover:text-signal">
             Datenschutzerklärung
           </a>
-          . <Placeholder>[PLATZHALTER Datenschutz prüfen]</Placeholder>
+          .
         </span>
       </label>
       {zeig(ok) && (

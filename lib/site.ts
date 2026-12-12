@@ -43,6 +43,9 @@ export const TEAM_ALT = "Ein Grafiker und ein SEO-Spezialist aus unserem Netzwer
 
 export const isPlaceholder = (value: string) => value.startsWith("[PLATZHALTER");
 
+/** Terminbuchung aktiv, sobald in SITE.bookingUrl ein echter Link steht – sonst bleibt der Termin-Block ausgeblendet */
+export const terminAktiv = !isPlaceholder(SITE.bookingUrl);
+
 /**
  * Zeiten, in denen im Kopf «Team online» erscheint (sonst nur «Antwort in 48 h»).
  * tage: 1 = Montag … 7 = Sonntag. von/bis: volle Stunden, «bis» ist ausschließlich.

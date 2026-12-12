@@ -38,7 +38,7 @@ export default function RoleAvatar({ role, size = 56, badge = true, className = 
   const uid = useId().replace(/:/g, "");
   const r = roleById(role);
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} className={`role-av shrink-0 ${className}`} role="img" aria-label={`Rolle ${r.name} (Platzhalter-Figur)`}>
+    <svg viewBox="0 0 64 64" width={size} height={size} className={`role-av shrink-0 ${className}`} role="img" aria-label={`Rolle ${r.name}`}>
       <defs>
         <clipPath id={`k${uid}`}><circle cx="32" cy="32" r="29" /></clipPath>
         <pattern id={`p${uid}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

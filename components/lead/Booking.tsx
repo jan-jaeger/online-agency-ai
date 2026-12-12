@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Arrow from "@/components/ui/Arrow";
-import Placeholder from "@/components/ui/Placeholder";
 import { openConsentSettings } from "@/lib/consent";
-import { isPlaceholder, SITE } from "@/lib/site";
+import { isPlaceholder, SITE, terminAktiv } from "@/lib/site";
 import { meldeTermin } from "@/lib/track";
 import { btnPrimary, btnSecondary } from "@/lib/ui";
 
@@ -30,6 +29,10 @@ async function consentFor(service: string): Promise<boolean> {
  * «Willst du das mit uns durchgehen? 15 Minuten, kostenlos» – Terminbuchung über
  * Cal.com oder Calendly. Der Kalender wird erst eingebettet, wenn der Dienst in
  * Usercentrics erlaubt ist; bis dahin nur ein Link (öffnet in neuem Tab).
+ * Solange in SITE.bookingUrl kein Link steht, erscheint statt des Blocks nur
+ * «Wir melden uns innerhalb von 48 Stunden.» (mit ersatz={false} gar nichts).
+ * Steht der Link, aber noch kein Usercentrics-Dienst in SITE.bookingConsent,
+ * gibt es nur den Link, kein eingebetteter Kalender.
  */
 /** Herkunft des Kalenders (nur Cal.com-Adressen): nur von dort werden Buchungsmeldungen angenommen */
 function calHerkunft(url: string): string | null {
@@ -41,15 +44,16 @@ function calHerkunft(url: string): string | null {
   }
 }
 
-export default function Booking({ tone = "dark", context }: { tone?: "dark" | "light"; context?: string }) {
+export default function Booking({ tone = "dark", context, ersatz = true }: { tone?: "dark" | "light"; context?: string; ersatz?: boolean }) {
   const [allowed, setAllowed] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
-  const ready = !isPlaceholder(SITE.bookingUrl);
+  const ready = terminAktiv;
+  const einbettbar = !isPlaceholder(SITE.bookingConsent);
   const muted = tone === "dark" ? "text-fg-muted" : "text-paper-muted";
 
   useEffect(() => {
     if (!ready) return;
-    const check = () => consentFor(SITE.bookingConsent).then(setAllowed);
+    const check = () => (einbettbar ? consentFor(SITE.bookingConsent).then(setAllowed) : undefined);
     check();
     window.addEventListener("UC_UI_CMP_EVENT", check);
     window.addEventListener("UC_CONSENT", check);
@@ -71,7 +75,11 @@ export default function Booking({ tone = "dark", context }: { tone?: "dark" | "l
       window.removeEventListener("UC_CONSENT", check);
       window.removeEventListener("message", onMsg);
     };
-  }, [ready, context]);
+  }, [ready, einbettbar, context]);
+
+  if (!ready) {
+    return ersatz ? <p className={`text-body ${muted}`}>Wir melden uns {SITE.responseTime}.</p> : null;
+  }
 
   return (
     <div>
@@ -79,17 +87,12 @@ export default function Booking({ tone = "dark", context }: { tone?: "dark" | "l
       <p className={`mt-2 max-w-prose text-body ${muted}`}>
         15 Minuten, kostenlos, per Video. Wir gehen dein Ergebnis gemeinsam durch und sagen dir ehrlich, was sich lohnt.
       </p>
-      {!ready && (
-        <p className="mt-5">
-          <Placeholder>{SITE.bookingUrl}</Placeholder>
-        </p>
-      )}
       <p className={`mt-3 max-w-prose text-small ${muted}`}>
         Die Terminbuchung läuft über {SITE.bookingProvider}. Wenn du einen Termin buchst, gehen Name, E-Mail-Adresse,
         gewählter Termin und deine Notiz (falls angegeben) direkt an {SITE.bookingProvider}; wir erhalten die Buchung
-        von dort. <Placeholder>[PLATZHALTER Datenschutz prüfen]</Placeholder>
+        von dort.
       </p>
-      {ready && allowed && (
+      {allowed && (
         <iframe
           ref={frame}
           title={`Terminbuchung über ${SITE.bookingProvider}`}
@@ -98,18 +101,20 @@ export default function Booking({ tone = "dark", context }: { tone?: "dark" | "l
           className="mt-6 h-[640px] w-full rounded-md border border-line bg-paper-card"
         />
       )}
-      {ready && !allowed && (
+      {!allowed && (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <a href={SITE.bookingUrl} target="_blank" rel="noopener" className={btnPrimary} data-quelle="Termin wählen">
             Termin wählen
             <Arrow />
           </a>
+          {einbettbar && (
           <button type="button" onClick={openConsentSettings} className={`${btnSecondary} ${tone === "light" ? "border-paper-line text-paper-fg hover:border-paper-fg" : ""}`}>
             Kalender hier anzeigen
           </button>
+          )}
         </div>
       )}
-      {ready && !allowed && (
+      {!allowed && einbettbar && (
         <p className={`mt-3 text-small ${muted}`}>
           Der Link öffnet {SITE.bookingProvider} in einem neuen Tab. Zum Anzeigen hier brauchen wir deine Einwilligung für{" "}
           {SITE.bookingProvider}.

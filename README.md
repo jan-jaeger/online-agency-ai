@@ -74,8 +74,8 @@ Ton: «wir».
 
 ## Platzhalter ersetzen
 
-In `lib/site.ts`: `bookingUrl` (Cal.com oder Calendly),
-`bookingConsent` (Name des Dienstes in Usercentrics). In `HomeJsonLd.tsx`: Foto-URL.
+In `lib/site.ts`: `bookingUrl` (Cal.com oder Calendly), `bookingConsent` (Name des Dienstes in
+Usercentrics). Bis dahin ist der Termin-Block ausgeblendet (VEROEFFENTLICHUNG.md, Abschnitt 1).
 
 ## Formularversand
 

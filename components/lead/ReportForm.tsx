@@ -3,7 +3,6 @@
 import GrenzeHinweis from "@/components/lead/GrenzeHinweis";
 import { FormEvent, useId, useState } from "react";
 import Arrow from "@/components/ui/Arrow";
-import Placeholder from "@/components/ui/Placeholder";
 import Booking from "./Booking";
 import { leadSource } from "@/lib/leadSource";
 import { reportFields, type Report } from "@/lib/report";
@@ -14,7 +13,7 @@ import { btnPrimary, inputDark, labelDark } from "@/lib/ui";
 
 // Wird wörtlich mit der Anfrage gespeichert (Nachweis der Einwilligung). Häkchen ist nie vorausgewählt.
 const CONSENT_TEXT =
-  "Ich möchte den Bericht per E-Mail erhalten. Dafür gehen meine E-Mail-Adresse, mein Vorname und meine Telefonnummer (falls angegeben), die geprüfte Website-Adresse und das Prüfergebnis über den Automatisierungsdienst Make.com an das Team von online-Agency.ai. Das Team nutzt die Angaben für den Bericht und eine mögliche Rückmeldung. Widerruf jederzeit per E-Mail.";
+  "Ich möchte den Bericht per E-Mail erhalten. Dafür gehen meine E-Mail-Adresse, mein Vorname und meine Telefonnummer (falls angegeben), die geprüfte Website-Adresse und das Prüfergebnis über unseren Server und den Automatisierungsdienst Make.com an das Team von online-Agency.ai. Das Team nutzt die Angaben für den Bericht und eine mögliche Rückmeldung. Widerruf jederzeit per E-Mail.";
 
 /**
  * Ausführlicher Bericht gegen E-Mail. Versand über Make.com mit dem Ereignis
@@ -151,7 +150,7 @@ export default function ReportForm({
           <a href="/datenschutz" className="text-fg underline underline-offset-4 hover:text-signal">
             Datenschutzerklärung
           </a>
-          . <Placeholder>[PLATZHALTER Datenschutz prüfen]</Placeholder>
+          .
         </span>
       </label>
       {errors && !ok && (

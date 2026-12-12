@@ -7,7 +7,7 @@ const PERSON_ID = `${SITE.url}/#jan-jaeger`;
 /**
  * Strukturierte Daten der Startseite: Organization/ProfessionalService (Team, Gründer), Person, FAQPage.
  * Jan Jäger nur als Gründer; weitere Personen aus dem Netzwerk werden nicht aufgenommen.
- * Platzhalter ([PLATZHALTER …]) vor dem Livegang ersetzen.
+ * Foto und Profil-Links (image, sameAs) erst ergänzen, wenn echte Adressen feststehen.
  * Die Unterseiten behalten ihre bisherigen Daten (components/JsonLd.tsx).
  */
 const graph = [
@@ -20,7 +20,7 @@ const graph = [
     description:
       "Ortsunabhängiges Team von Spezialisten für SEO & GEO, Google Ads, Webdesign und Onlineshops. Automatisierte Analyse in wenigen Sekunden, Umsetzung durch Menschen.",
     image: `${SITE.url}/og-image.png`,
-    logo: `${SITE.url}/icon/512`,
+    logo: `${SITE.url}/icon-512.png`,
     founder: { "@id": PERSON_ID },
     // Keine Anschrift: ortsunabhängiges Team; Name und Anschrift stehen im Impressum.
     areaServed: [
@@ -46,7 +46,6 @@ const graph = [
     "@id": PERSON_ID,
     name: SITE.person,
     jobTitle: "Gründer",
-    image: "[PLATZHALTER Foto-URL]",
     worksFor: { "@id": ORG_ID },
     knowsAbout: [
       "Suchmaschinenoptimierung",
@@ -60,7 +59,6 @@ const graph = [
       "Katalog-Gestaltung",
       "Social-Media-Grafik",
     ],
-    sameAs: ["[PLATZHALTER Profil-Links, z. B. LinkedIn, agentur-jaeger.com]"],
   },
   {
     "@type": "FAQPage",

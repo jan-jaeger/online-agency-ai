@@ -2,74 +2,425 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design-Tokens – Rollen und Kontraste siehe DESIGN.md */
 :root {
-  --void-950: #030712;
-  --void-900: #050505;
-  --signal-500: #00ff66;
-}
+  /* Grundfarben als RGB-Kanäle (Tailwind bildet daraus Deckkraft-Stufen).
+     Der Comic-Stil (Standard) ersetzt nur diese Kanäle. */
+  --c-ink-950: 10 12 11;
+  --c-ink-900: 15 18 17;
+  --c-ink-800: 19 23 21;
+  --c-ink-700: 28 33 31;
+  --c-line: 38 44 41;
+  --c-line-strong: 58 66 62;
+  --c-fg: 237 239 234;
+  --c-fg-muted: 155 163 158;
+  --c-fg-subtle: 126 135 130;
+  --ink-950: rgb(var(--c-ink-950));
+  --ink-900: rgb(var(--c-ink-900));
+  --ink-800: rgb(var(--c-ink-800));
+  --ink-700: rgb(var(--c-ink-700));
+  --line: rgb(var(--c-line));
+  --line-strong: rgb(var(--c-line-strong));
+  --fg: rgb(var(--c-fg));
+  --fg-muted: rgb(var(--c-fg-muted));
+  --fg-subtle: rgb(var(--c-fg-subtle));
+  /* Akzentfarbe: einzige Stelle, an der sie definiert ist (RGB-Kanäle, damit
+     Tailwind Deckkraft-Stufen bilden kann). Varianten zum Testen: ?akzent=gelb|pink|lila */
+  --accent: 0 255 102; /* #00FF66 Markengrün */
+  --accent-hover: 0 224 90; /* #00E05A Hover auf dunkel */
+  --accent-ink: 8 117 47; /* #08752F Text auf Hell */
+  --accent-deep: 6 39 18; /* #062712 dunkle Fläche */
+  --signal: rgb(var(--accent));
+  --signal-strong: rgb(var(--accent-hover));
+  --signal-ink: rgb(var(--accent-ink));
+  --c-on-accent: 10 12 11;
+  --c-warn: 255 194 71;
+  --c-bad: 255 107 94;
+  --c-paper: 242 244 241;
+  --c-paper-card: 255 255 255;
+  --c-paper-line: 213 218 214;
+  --c-paper-fg: 10 12 11;
+  --c-paper-muted: 75 84 79;
+  --warn: rgb(var(--c-warn));
+  --bad: rgb(var(--c-bad));
+  --paper: rgb(var(--c-paper));
+  --paper-card: rgb(var(--c-paper-card));
+  --paper-line: rgb(var(--c-paper-line));
+  --paper-fg: rgb(var(--c-paper-fg));
+  --paper-muted: rgb(var(--c-paper-muted));
 
-* {
+  --rail: 80px;
+  color-scheme: dark;
+}
+/* Test der Akzentfarbe (Kopf-Skript setzt die Klasse aus ?akzent=). Werte und Kontraste: DESIGN.md */
+html.akzent-gelb { --accent: 230 255 0; --accent-hover: 204 230 0; --accent-ink: 92 102 0; --accent-deep: 38 42 0; }
+html.akzent-pink { --accent: 255 61 139; --accent-hover: 255 107 166; --accent-ink: 184 18 79; --accent-deep: 51 8 26; }
+html.akzent-druck { --accent: 255 230 0; --accent-hover: 255 241 102; --accent-ink: 107 92 0; --accent-deep: 51 45 0; }
+html.akzent-lila { --accent: 163 116 255; --accent-hover: 184 146 255; --accent-ink: 106 59 217; --accent-deep: 30 18 56; }
+
+html {
   scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
 body {
-  background-color: var(--void-900);
-  color: #e6f5ec;
+  background-color: var(--ink-950);
+  color: var(--fg);
 }
 
 body {
-  overflow-x: hidden;
-}
-
-/* Custom cursor: hide native cursor only on fine-pointer (desktop) devices */
-@media (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: none !important;
-  }
+  overflow-x: clip;
+  font-feature-settings: "ss01" on;
 }
 
 ::selection {
-  background: rgba(0, 255, 102, 0.28);
-  color: #eafff2;
+  background: var(--signal);
+  color: var(--ink-950);
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
+/* Sichtbarer Fokus überall */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
-::-webkit-scrollbar-track {
-  background: #050505;
-}
-::-webkit-scrollbar-thumb {
-  background: #10241a;
-  border-radius: 999px;
-  border: 2px solid #050505;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #0d3a24;
+.on-paper :focus-visible,
+.on-signal :focus-visible {
+  outline-color: var(--ink-950);
 }
 
-.text-glow {
-  text-shadow: 0 0 18px rgba(0, 255, 102, 0.45);
+/* Platzhalter: gestrichelt markiert, vor Livegang ersetzen */
+.placeholder {
+  border: 1px dashed var(--warn);
+  color: var(--warn);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  padding: 0.15em 0.45em;
+  border-radius: 3px;
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.placeholder.placeholder-lg {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0 0.15em;
+}
+.on-paper .placeholder {
+  border-color: #b4530b;
+  color: #8a3f08;
+}
+.on-signal .placeholder {
+  border-color: var(--ink-950);
+  color: var(--ink-950);
 }
 
-.border-glow {
-  box-shadow: 0 0 0 1px rgba(0, 255, 102, 0.25), 0 0 24px rgba(0, 255, 102, 0.12);
+/* Einblenden beim Scrollen – nur mit JS, nur ohne reduced-motion */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
 }
 
-.font-feature-mono {
-  font-feature-settings: "ss01" on, "zero" on;
+/* Schieberegler */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--signal) var(--fill, 50%), var(--line-strong) var(--fill, 50%));
+}
+input[type="range"].range::-moz-range-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+input[type="range"].range::-moz-range-progress {
+  height: 2px;
+  background: var(--signal);
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--signal);
+  border: 3px solid var(--ink-950);
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--signal);
+  border: 3px solid var(--ink-950);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+    /* auch keine Wartezeit: Endzustand sofort (sonst erscheinen späte Teile eines Visuals verzögert) */
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+  }
+  .js .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
+
+/* Messlinie in Abschnitten: füllt sich beim Einblenden */
+.js .measure-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+.js .is-in .measure-fill,
+.js .measure-fill.is-in {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .measure-fill {
+    transform: none;
+  }
+}
+
+/* Lange deutsche Wörter (z. B. «Suchmaschinenoptimierung») auf schmalen Bildschirmen trennen */
+@media (max-width: 640px) {
+  h1,
+  h2,
+  h3 {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Abschnitte unterhalb des sichtbaren Bereichs erst bei Bedarf zeichnen (schnellerer Seitenaufbau) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+
+/* Seitenwechsel */
+.page-enter {
+  animation: page-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Overlays */
+html.overlay-open { overflow: hidden; }
+dialog.overlay[open] .overlay-panel {
+  animation: overlay-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+dialog.overlay::backdrop { background: rgb(10 12 11 / 0.8); }
+@keyframes overlay-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Magnetische Buttons: sanftes Zurückgleiten */
+[data-magnetic] { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s; will-change: transform; }
+
+/* Linien-Icons: zeichnen sich beim Erscheinen, Akzent zeichnet beim Darüberfahren neu */
+.icon-draw path, .icon-draw circle, .icon-draw rect, .icon-draw line, .icon-draw polyline {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.js .reveal .icon-draw :is(path, circle, rect, line, polyline),
+.js .icon-draw.reveal :is(path, circle, rect, line, polyline) {
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.js .reveal.is-in .icon-draw :is(path, circle, rect, line, polyline),
+.js .icon-draw.reveal.is-in :is(path, circle, rect, line, polyline),
+.js .is-active .icon-draw :is(path, circle, rect, line, polyline) {
+  stroke-dashoffset: 0;
+}
+.group:hover .icon-draw .accent,
+.group:focus-visible .icon-draw .accent {
+  animation: redraw 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes redraw {
+  0% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Startbereich: Überschrift steht sofort, Wort für Wort nur beim ersten Laden (unter 1,2 s) */
+.hero-word { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.intro-seen) .hero-word {
+    animation: word-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.05s + var(--i) * 0.045s);
+  }
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(0.3em); }
+  to { opacity: 1; transform: none; }
+}
+/* So arbeiten wir – nur Desktop mit Bewegung: Bildstapel statt Einzelbilder */
+html.motion .process-frame { height: 100svh; padding-top: 0; padding-bottom: 0; }
+html.motion .process { min-height: 100svh; }
+html.motion .process-stack { display: block; }
+html.motion .process-inline-img { display: none; }
+html.motion .process-img { opacity: 0; transition: opacity 0.7s ease, transform 1.2s ease; transform: scale(1.04); }
+html.motion .process-img.is-active { opacity: 1; transform: none; }
+html.motion .process-fill { transform: scaleY(0); }
+html:not(.motion) .process-fill { display: none; }
+html.motion .process-step { transition: opacity 0.4s ease; opacity: 0.38; }
+html.motion .process-step.is-active, html.motion .process-step.is-done { opacity: 1; }
+html.motion .process-step:not(.is-active) .process-text { display: none; }
+html.motion .process .reveal { opacity: 1; transform: none; }
+
+/* ───────── Eigene Animationen (zweite Bildebene) ─────────
+   Grundzustand = Endzustand. Nur mit JavaScript und vor dem Start versteckt.
+   Start einmalig über .stage.is-play, danach bleibt alles stehen. */
+.stage { --ease: cubic-bezier(0.16, 1, 0.3, 1); --ease-io: cubic-bezier(0.65, 0, 0.35, 1); }
+.stage svg { overflow: visible; }
+.stage text { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+.a-draw { stroke-dasharray: 1; }
+.a-gx, .a-gy, .a-pop, .a-move, .a-path { transform-box: fill-box; }
+.a-gx { transform-origin: left center; }
+.a-gy { transform-origin: center bottom; }
+.a-pop { transform-origin: center; }
+.a-out, .a-scan { opacity: 0; }
+.a-path { transform: translate(var(--x1, 0px), var(--y1, 0px)); transform-box: view-box; }
+
+.js .stage:not(.is-play) :is(.a-fade, .a-in, .a-pop) { opacity: 0; }
+.js .stage:not(.is-play) .a-draw { stroke-dashoffset: 1; }
+.js .stage:not(.is-play) .a-gx { transform: scaleX(0); }
+.js .stage:not(.is-play) .a-gy { transform: scaleY(0); }
+.js .stage:not(.is-play) .a-move { transform: translate(var(--fx, 0px), var(--fy, 0px)); }
+.js .stage:not(.is-play) .a-path { opacity: 0; transform: translate(var(--x0, 0px), var(--y0, 0px)); }
+.js .stage:not(.is-play) .a-out { opacity: 1; }
+
+.stage.is-play .a-fade { animation: a-fade var(--t, 0.6s) var(--ease) var(--d, 0s) both; }
+.stage.is-play .a-in { animation: a-in var(--t, 0.5s) ease var(--d, 0s) both; }
+.stage.is-play .a-pop { animation: a-pop var(--t, 0.5s) var(--ease) var(--d, 0s) both; }
+.stage.is-play .a-draw { animation: a-draw var(--t, 1s) var(--ease-io) var(--d, 0s) both; }
+.stage.is-play .a-gx { animation: a-gx var(--t, 0.9s) var(--ease-io) var(--d, 0s) both; }
+.stage.is-play .a-gy { animation: a-gy var(--t, 0.9s) var(--ease-io) var(--d, 0s) both; }
+.stage.is-play .a-move { animation: a-move var(--t, 0.8s) var(--ease-io) var(--d, 0s) both; }
+.stage.is-play .a-path { animation: a-path var(--t, 1.2s) var(--ease-io) var(--d, 0s) both; }
+.stage.is-play .a-out { animation: a-out var(--t, 0.4s) ease var(--d, 0s) both; }
+.stage.is-play .a-scan { animation: a-scan var(--t, 1.4s) var(--ease-io) var(--d, 0s) both; }
+
+@keyframes a-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes a-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes a-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes a-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes a-gx { from { transform: scaleX(0); } }
+@keyframes a-gy { from { transform: scaleY(0); } }
+@keyframes a-move { from { transform: translate(var(--fx, 0px), var(--fy, 0px)); } to { transform: none; } }
+@keyframes a-path {
+  0% { opacity: 0; transform: translate(var(--x0, 0px), var(--y0, 0px)); }
+  10% { opacity: 1; }
+  50% { transform: translate(var(--xm, var(--x1)), var(--ym, var(--y1))); }
+  100% { opacity: 1; transform: translate(var(--x1, 0px), var(--y1, 0px)); }
+}
+@keyframes a-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes a-scan {
+  0% { opacity: 0; transform: translateY(0); }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--dist, 100px)); }
+}
+
+/* Messinstrument-Fläche: feines Raster */
+.grid-panel {
+  background-color: var(--ink-900);
+  background-image:
+    linear-gradient(rgb(38 44 41 / 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(38 44 41 / 0.55) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+/* Vollbild-Menü */
+dialog.menu[open] .menu-item { animation: menu-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.06s + var(--i) * 0.04s); }
+dialog.menu[open] .menu-fade { animation: a-in 0.5s ease 0.3s both; }
+dialog.menu::backdrop { background: var(--ink-950); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; } }
+
+/* Körnung (Test, nur Startseite, nur dunkle Abschnitte): feine, ruhende Textur,
+   direkt im CSS eingebettet (keine eigene Bilddatei, 5 KB). Einzelne helle Körner mit
+   2–4 % Deckkraft statt grauem Schleier, damit der Grundton nicht heller wird.
+   Als fertiges Mini-Bild statt SVG-Filter: Der Filter kostete beim Laden Rechenzeit.
+   Abschalten: ?koernung=aus */
+html.koernung :is(main, main > .v-std) > section:not(.on-paper),
+html.koernung body footer { position: relative; }
+html.koernung :is(main, main > .v-std) > section:not(.on-paper)::after,
+html.koernung body footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/png;base64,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");
+  background-size: 128px 128px;
+}
+
+/* ───────── Visuals «Messinstrument und Fachbuch» ─────────
+   Feine Linien in Akzentfarbe bzw. Grau, Werte in Geist Mono. */
+.vis { color: var(--fg-subtle); }
+.vis .ln { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.vis .ln-a { fill: none; stroke: var(--signal); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.vis .ln-d { fill: none; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.vis .ln-dash { stroke-dasharray: 3 4; }
+.vis .fl-a { fill: var(--signal); }
+.vis .fl-d { fill: var(--line); }
+.vis .fl-s { fill: var(--ink-800); }
+.vis .tx { fill: var(--fg-subtle); font-size: 11px; font-family: var(--font-geist-mono), ui-monospace, monospace; }
+.vis .tx-f { fill: var(--fg); }
+.vis .tx-a { fill: var(--signal); }
+/* Grafik & Design: Tinte auf Gelb, Papierfeld, Schrift ohne Mono */
+.vis .ln-k { fill: none; stroke: #111; stroke-width: 3; stroke-linecap: round; }
+.vis .fl-p { fill: var(--fg); }
+.vis .tx-s { font-family: var(--font-geist), system-ui, sans-serif; }
+
+/* Startbereich «Höhenlinien»: Endzustand ist Grundzustand. Vor dem Start (GSAP) versteckt. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero:not(.hs-run) :is(.hs-topo path, .hs-wire > *, .hs-pt, .hs-row, .hs-scan) { opacity: 0; }
+}
+.hs-topo path { fill: none; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hs-topo path.hs-top { stroke: var(--fg-subtle); }
+
+/* Dokumentations-Code: wie im Fachbuch gesetzt, kein Terminalfenster */
+.doc-code { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.7; }
+.doc-code .k { color: var(--fg); }
+.doc-code .v { color: var(--signal); }
+.doc-code .c { color: var(--fg-subtle); }
+
+/* Team-Bild: drei Fassungen, umschaltbar über ?team=a|b|c (Standard b, auch ohne JavaScript) */
+.team-v { display: none; }
+html.team-a .team-v-a, html.team-c .team-v-c,
+html:not(.team-a):not(.team-c) .team-v-b { display: block; }
+/* B und C: Graustufen- bzw. Linienbild, eingefärbt über die Akzentfarbe (multiplizieren),
+   Schatten auf Anthrazit angehoben – so folgt das Bild jeder Akzentfarbe */
+.team-tint { background: var(--signal); isolation: isolate; }
+.team-tint img { mix-blend-mode: multiply; }
+.team-tint::after { content: ""; position: absolute; inset: 0; background: var(--ink-900); mix-blend-mode: lighten; pointer-events: none; }
+.team-tint-c::after { background: var(--ink-950); }
+
+/* Test-Varianten «Graphic Novel» (?stil=comic, ?stil=comic-mix): siehe app/comic.css */

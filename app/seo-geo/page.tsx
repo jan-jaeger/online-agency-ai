@@ -4,19 +4,22 @@ import LiveAnalyzerSection from "@/components/LiveAnalyzerSection";
 import ComparisonMatrix from "@/components/ComparisonMatrix";
 import FunnelSection from "@/components/FunnelSection";
 import FAQ from "@/components/FAQ";
+import JsonLd from "@/components/JsonLd";
 
 export const metadata: Metadata = {
   title: "SEO & GEO Analyse",
   description:
-    "Kostenlose KI-Analyse für Sichtbarkeit bei Google und KI-Suchsystemen wie ChatGPT. In 30 Sekunden zum Ergebnis, Umsetzung durch deinen persönlichen Ansprechpartner.",
+    "Kostenlose KI-Analyse für Sichtbarkeit bei Google und KI-Suchsystemen wie ChatGPT. In wenigen Sekunden zum Ergebnis, Umsetzung durch deinen persönlichen Ansprechpartner.",
   alternates: { canonical: "/seo-geo" },
 };
 
 export default function SeoGeoLandingPage() {
   return (
-    <main className="relative">
+    <main className="ca-seite relative">
+      {/* Bisherige strukturierte Daten – auf Unterseiten unverändert */}
+      <JsonLd />
       <Hero
-        badgeText="Kostenlose SEO & GEO-Analyse in 30 Sek."
+        badgeText="Kostenlose SEO & GEO-Analyse in wenigen Sekunden"
         heading={
           <>
             Sichtbar bei Google.{" "}
@@ -34,8 +37,11 @@ export default function SeoGeoLandingPage() {
         }
         primaryCta={{ label: "Kostenlose SEO & GEO-Analyse", href: "#analyse" }}
         secondaryCta={{ label: "Wie es funktioniert", href: "#system" }}
-        trustBadges={["100% Kostenlos", "DSGVO-konform", "Ergebnis in 48h"]}
+        trustBadges={["100% Kostenlos", "Ohne Anmeldung", "Rückmeldung in 48h"]}
         showMarquee={false}
+        visual="geo"
+        kontext={{ leistung: "SEO & GEO", stadt: null, ziel: "seo-geo" }}
+        sidekick="leistung-geo"
       />
       <LiveAnalyzerSection />
       <ComparisonMatrix />

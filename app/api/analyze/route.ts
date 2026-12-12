@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeWebsite, parseTargetUrl } from "@/lib/analyzeWebsite";
+import { grenzeAntwort, pruefeGrenze } from "@/lib/grenze";
 
 // Muss auf Node laufen (nicht Edge), weil cheerio einen echten HTML-Parser braucht.
 export const runtime = "nodejs";
@@ -31,6 +32,9 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  // Bremse pro IP: 10 Prüfungen pro Stunde, 30 pro Tag (Vergleich: jede Adresse zählt einmal)
+  if (!(await pruefeGrenze(req, "analyse")).erlaubt) return grenzeAntwort();
 
   const result = await analyzeWebsite(target);
 

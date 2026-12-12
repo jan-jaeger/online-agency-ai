@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dein Website-Bericht für {{domain}}</title>
+<!--
+  Vorlage für Make.com: Bericht-E-Mail nach «bericht_angefordert».
+  Alle {{feld}} kommen aus dem Objekt «bericht» des Webhooks (siehe VEROEFFENTLICHUNG.md),
+  {{vorname}} aus «kontakt.vorname» (leer lassen, wenn nicht angegeben),
+  {{buchungslink}} aus lib/site.ts (bookingUrl).
+  befund_1 bis befund_3 sind immer gefüllt (sonst «Keine weiteren offenen Punkte.»).
+  Eignet sich auch als Grundlage für ein PDF (Breite 640 px, keine externen Bilder).
+  Farben fest eingetragen, weil E-Mail-Programme keine CSS-Variablen kennen.
+  Bei anderer Akzentfarbe: #00FF66 (Linie) und #08752F (Text) ersetzen.
+-->
+</head>
+<body style="margin:0;padding:0;background:#F2F4F1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0A0C0B;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F4F1;">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#FFFFFF;border:1px solid #D5DAD6;border-radius:8px;">
+        <!-- Kopf -->
+        <tr><td style="background:#0A0C0B;border-radius:8px 8px 0 0;padding:28px 32px;">
+          <p style="margin:0;font-size:16px;font-weight:600;color:#EDEFEA;">online-<span style="color:#00FF66;">Agency</span>.ai</p>
+          <p style="margin:20px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#9BA39E;">Website-Bericht · {{domain}}</p>
+          <p style="margin:8px 0 0;font-size:56px;line-height:1;font-weight:500;letter-spacing:-0.04em;color:#EDEFEA;">{{score}}<span style="font-size:16px;letter-spacing:0;color:#9BA39E;"> /100</span></p>
+          <div style="margin-top:16px;height:2px;background:#262C29;"><div style="height:2px;width:{{score}}%;background:#00FF66;"></div></div>
+        </td></tr>
+        <!-- Einleitung -->
+        <tr><td style="padding:28px 32px 8px;">
+          <p style="margin:0;font-size:16px;line-height:1.6;">Hallo {{vorname}},</p>
+          <p style="margin:12px 0 0;font-size:16px;line-height:1.6;color:#4B544F;">hier ist der ausführliche Bericht zu {{url}}. Wir haben sieben technische Grundlagen geprüft und jeweils mit dem Zielwert verglichen. Antwortzeit bei der Prüfung: {{antwortzeit_ms}} ms.</p>
+        </td></tr>
+        <!-- Wichtigste Befunde -->
+        <tr><td style="padding:20px 32px 0;">
+          <p style="margin:0 0 8px;font-size:18px;font-weight:600;">Die wichtigsten Befunde</p>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#0A0C0B;">1. {{befund_1}}<br>2. {{befund_2}}<br>3. {{befund_3}}</p>
+        </td></tr>
+        <!-- Alle 7 Prüfpunkte -->
+        <tr><td style="padding:28px 32px 0;">
+          <p style="margin:0 0 8px;font-size:18px;font-weight:600;">Alle 7 Prüfpunkte</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">01</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_1_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_1_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_1_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_1_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_1_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_1_kosten}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">02</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_2_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_2_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_2_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_2_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_2_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_2_kosten}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">03</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_3_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_3_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_3_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_3_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_3_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_3_kosten}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">04</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_4_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_4_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_4_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_4_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_4_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_4_kosten}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">05</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_5_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_5_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_5_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_5_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_5_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_5_kosten}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">06</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_6_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_6_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_6_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_6_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_6_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_6_kosten}}</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#4B544F;">07</td>
+            <td style="padding:16px 0;border-top:1px solid #D5DAD6;vertical-align:top;">
+              <p style="margin:0;font-size:16px;font-weight:600;color:#0A0C0B;">{{pruefpunkt_7_name}} <span style="font-weight:400;color:#4B544F;">· {{pruefpunkt_7_status}}</span></p>
+              <p style="margin:6px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:13px;color:#0A0C0B;">Dein Wert: {{pruefpunkt_7_wert}} &nbsp;·&nbsp; Ziel: {{pruefpunkt_7_ziel}}</p>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.55;color:#4B544F;">{{pruefpunkt_7_erklaerung}}</p>
+              <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4B544F;"><strong style="color:#0A0C0B;font-weight:600;">Was es kostet, nichts zu tun:</strong> {{pruefpunkt_7_kosten}}</p>
+            </td>
+          </tr>
+          </table>
+        </td></tr>
+        <!-- Nächste Schritte -->
+        <tr><td style="padding:28px 32px 0;">
+          <p style="margin:0 0 8px;font-size:18px;font-weight:600;">3 nächste Schritte</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td style="padding:12px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#08752F;">01</td>
+            <td style="padding:12px 0;border-top:1px solid #D5DAD6;font-size:15px;line-height:1.55;color:#0A0C0B;">{{schritt_1}}</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#08752F;">02</td>
+            <td style="padding:12px 0;border-top:1px solid #D5DAD6;font-size:15px;line-height:1.55;color:#0A0C0B;">{{schritt_2}}</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 0;border-top:1px solid #D5DAD6;vertical-align:top;width:28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#08752F;">03</td>
+            <td style="padding:12px 0;border-top:1px solid #D5DAD6;font-size:15px;line-height:1.55;color:#0A0C0B;">{{schritt_3}}</td>
+          </tr>
+          </table>
+        </td></tr>
+        <!-- Termin -->
+        <tr><td style="padding:32px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0A0C0B;border-radius:8px;">
+            <tr><td style="padding:24px;">
+              <p style="margin:0;font-size:18px;font-weight:600;color:#EDEFEA;">Willst du das mit uns durchgehen?</p>
+              <p style="margin:8px 0 18px;font-size:15px;line-height:1.55;color:#9BA39E;">15 Minuten, kostenlos, per Video. Wir sagen dir ehrlich, was sich lohnt.</p>
+              <a href="{{buchungslink}}" style="display:inline-block;background:#00FF66;color:#0A0C0B;text-decoration:none;font-size:15px;font-weight:600;padding:13px 22px;border-radius:4px;">Termin wählen</a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <!-- Fuß -->
+        <tr><td style="padding:0 32px 28px;">
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#4B544F;">Jan Jäger · online-Agency.ai · kontakt@online-agency.ai<br>Du bekommst diese E-Mail, weil du den Bericht auf online-agency.ai angefordert hast. Wir geben deine Daten nicht weiter.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

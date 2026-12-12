@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { ABRUF, AbrufFehler, adresseErlaubt, sichererAbruf } from "./sichererAbruf";
 
 export type CheckStatus = "pass" | "warn" | "fail";
 
@@ -38,31 +39,16 @@ export interface AnalysisError {
   loadTimeMs: number;
 }
 
-const FETCH_TIMEOUT_MS = 12_000;
-const MAX_HTML_CHARS = 3_000_000;
-
 /**
- * Sehr einfacher SSRF-Grundschutz: verhindert, dass die Analyse-Funktion
- * genutzt wird, um interne/lokale Netzwerkressourcen abzufragen.
+ * SSRF-Schutz: nur öffentliche http/https-Adressen. Die eigentliche Prüfung (inklusive der
+ * aufgelösten IP-Adresse und jeder Weiterleitung) steckt in lib/sichererAbruf.ts.
  */
-function isBlockedHostname(hostname: string): boolean {
-  const h = hostname.toLowerCase();
-  if (h === "localhost" || h.endsWith(".local")) return true;
-  if (h === "0.0.0.0" || h === "::1" || h === "169.254.169.254") return true;
-  if (/^127\./.test(h)) return true;
-  if (/^10\./.test(h)) return true;
-  if (/^192\.168\./.test(h)) return true;
-  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
-  return false;
-}
-
 export function parseTargetUrl(raw: string): URL | null {
   const candidates = raw.includes("://") ? [raw] : [`https://${raw}`, `http://${raw}`];
   for (const candidate of candidates) {
     try {
       const u = new URL(candidate);
-      if (u.protocol !== "http:" && u.protocol !== "https:") continue;
-      if (isBlockedHostname(u.hostname)) continue;
+      if (!adresseErlaubt(u)) continue;
       return u;
     } catch {
       continue;
@@ -74,36 +60,25 @@ export function parseTargetUrl(raw: string): URL | null {
 export async function analyzeWebsite(
   target: URL
 ): Promise<AnalysisResult | AnalysisError> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
   const startedAt = Date.now();
   let html = "";
   let fetchError: string | null = null;
 
   try {
-    const response = await fetch(target.toString(), {
-      signal: controller.signal,
-      redirect: "follow",
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; online-Agency-ai-Analyzer/1.0; +https://www.online-agency.ai)",
-      },
-    });
-
-    if (!response.ok) {
+    const response = await sichererAbruf(
+      target,
+      "Mozilla/5.0 (compatible; online-Agency-ai-Analyzer/1.0; +https://www.online-agency.ai)",
+    );
+    if (response.status < 200 || response.status > 299) {
       fetchError = `Die Seite hat mit Status ${response.status} geantwortet.`;
     } else {
-      const text = await response.text();
-      html = text.length > MAX_HTML_CHARS ? text.slice(0, MAX_HTML_CHARS) : text;
+      html = response.body;
     }
   } catch (err) {
     fetchError =
-      err instanceof Error && err.name === "AbortError"
-        ? `Zeitüberschreitung — die Seite hat länger als ${FETCH_TIMEOUT_MS / 1000}s gebraucht.`
+      err instanceof AbrufFehler
+        ? err.message
         : "Die Seite konnte nicht erreicht werden (Netzwerk- oder DNS-Fehler).";
-  } finally {
-    clearTimeout(timeout);
   }
 
   const loadTimeMs = Date.now() - startedAt;

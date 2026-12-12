@@ -26,7 +26,7 @@ export const LOCATIONS: Location[] = [
     name: "Balingen",
     region: "Zollernalbkreis, Baden-Württemberg",
     localContext:
-      "Balingen ist ein starker Mittelstandsstandort für Maschinenbau und Feinmechanik — geprägt von Unternehmen wie Bizerba.",
+      "Balingen ist ein starker Mittelstandsstandort für Maschinenbau, Feinmechanik und Wägetechnik.",
   },
   {
     slug: "hechingen",
@@ -40,14 +40,14 @@ export const LOCATIONS: Location[] = [
     name: "Albstadt",
     region: "Zollernalbkreis, Baden-Württemberg",
     localContext:
-      "Albstadt ist Heimat von Weltmarktführern in Textilindustrie und Werkzeugbau (u.a. Gühring, Mey) sowie starkem Maschinenbau im Zollernalbkreis.",
+      "Albstadt ist Heimat von Weltmarktführern in Textilindustrie und Werkzeugbau sowie starkem Maschinenbau im Zollernalbkreis.",
   },
   {
     slug: "tuebingen",
     name: "Tübingen",
     region: "Landkreis Tübingen, Baden-Württemberg",
     localContext:
-      "Tübingen ist Deutschlands Biotech-Hotspot (u.a. CureVac) und Sitz von Cyber Valley, Europas größtem KI-Forschungszentrum.",
+      "Tübingen ist ein bedeutender Biotech-Standort und Sitz des KI-Forschungsverbunds Cyber Valley.",
   },
   {
     slug: "freiburg",
@@ -110,7 +110,7 @@ export const LOCATIONS: Location[] = [
     name: "Basel",
     region: "Schweiz",
     localContext:
-      "Basel ist weltweit führender Life-Sciences-Standort mit über 800 Unternehmen — Sitz von Novartis, Roche und Lonza.",
+      "Basel ist einer der weltweit wichtigsten Standorte für Pharma und Life Sciences.",
   },
   {
     slug: "dubai",

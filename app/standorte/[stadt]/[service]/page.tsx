@@ -9,6 +9,18 @@ import LocalServiceJsonLd from "@/components/LocalServiceJsonLd";
 import { LOCATIONS, getLocationBySlug } from "@/lib/locations";
 import { SERVICES, getServiceBySlug } from "@/lib/services";
 import { applySeoOverride } from "@/lib/seoOverrides";
+import JsonLd from "@/components/JsonLd";
+import type { HeroVisualName } from "@/components/Hero";
+import type { FunnelGoal } from "@/lib/types";
+
+/** Visual, Funnel-Ziel und Sidekick je Leistung (Zuordnung wie auf der Startseite) */
+const JE_LEISTUNG: Record<string, { visual: HeroVisualName; ziel: FunnelGoal; sidekick: string }> = {
+  seo: { visual: "seo", ziel: "seo-geo", sidekick: "leistung-seo" },
+  sea: { visual: "sea", ziel: "sea-performance", sidekick: "leistung-sea" },
+  "meta-ads": { visual: "meta", ziel: "sea-performance", sidekick: "leistung-meta" },
+  webdesign: { visual: "web", ziel: "webdesign-highspeed", sidekick: "leistung-web" },
+  "e-commerce": { visual: "shop", ziel: "ecommerce-shopsysteme", sidekick: "leistung-shop" },
+};
 
 interface PageParams {
   stadt: string;
@@ -77,7 +89,9 @@ export default function StandortServicePage({
   }
 
   return (
-    <main className="relative">
+    <main className="ca-seite relative">
+      {/* Bisherige strukturierte Daten – auf Unterseiten unverändert */}
+      <JsonLd />
       <LocalServiceJsonLd
         serviceName={service.name}
         serviceSlug={service.slug}
@@ -113,8 +127,11 @@ export default function StandortServicePage({
           href: "#analyse",
         }}
         secondaryCta={{ label: "Wie es funktioniert", href: "#system" }}
-        trustBadges={["100% Kostenlos", "DSGVO-konform", "Ergebnis in 48h"]}
+        trustBadges={["100% Kostenlos", "Ohne Anmeldung", "Rückmeldung in 48h"]}
         showMarquee={false}
+        visual={JE_LEISTUNG[service.slug]?.visual ?? "seo"}
+        kontext={{ leistung: service.name, stadt: location.name, ziel: JE_LEISTUNG[service.slug]?.ziel }}
+        sidekick={JE_LEISTUNG[service.slug]?.sidekick}
       />
 
       <LiveAnalyzerSection />

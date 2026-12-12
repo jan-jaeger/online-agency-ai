@@ -1,167 +1,109 @@
-# online-Agency.ai — Landingpage
+# online-Agency.ai – Entwurf Relaunch v7 «Lead-Maschine» (Dezember 2026)
 
-Hochmoderne, konvertierende Landingpage im Dark-Mode / Neongrün-Design,
-gebaut mit Next.js 14 (App Router), TypeScript und Tailwind CSS.
-
-## Setup
+Lokaler Entwurf. Nichts davon ist veröffentlicht. Next.js 14 (App Router), TypeScript, Tailwind CSS.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # Entwicklung: http://localhost:3000
+npm run build && npm run start   # Produktionsversion (für Lighthouse-Messungen)
 ```
 
-Die Seite läuft danach unter `http://localhost:3000`.
+Gestaltung, Bewegung und Tokens: siehe **DESIGN.md**. Liste der Visuals: **BILDLISTE.md**.
+Messung, Make.com und Terminbuchung vor dem Livegang: **VEROEFFENTLICHUNG.md**.
+Vorgängerstand v6 (mit Fotos und Film): `backups/neu-v5/`. Stand v7 vor dem Comic-Stil: `backups/neu-v7/`.
 
-## Struktur
+Standard (Dezember 2026): «Graphic Novel – comic-mix» mit Druckfarbe Gelb und Logo A, auf allen
+Seiten. Comic als Erzählebene, alles Messbare im klaren Stil – siehe DESIGN.md. Werkzeug für die
+Bildbehandlung: `werkzeuge/comic/`. Die Seite spricht als Team (DESIGN.md, Grundsatz 5).
 
-```
-app/
-  layout.tsx          — Root-Layout, Fonts, vollständige Metadata API, JSON-LD
-  page.tsx             — Setzt alle Sections zusammen
-  robots.ts            — Generiert /robots.txt
-  sitemap.ts           — Generiert /sitemap.xml
-  globals.css          — Grid-Pattern, Custom-Cursor-Logik, Glow-Utilities
-  api/analyze/route.ts — Echte Server-Route: ruft eine URL ab und prüft sie
-  impressum/page.tsx    — Platzhalter-Rechtsseite
-  datenschutz/page.tsx — Platzhalter-Rechtsseite
+Positionierung: ortsunabhängiges Team von Spezialisten. Auf der Seite Rollen statt Namen; Jan Jäger
+nur im Impressum und im Datenschutz (mit Anschrift) und als Gründer in den strukturierten Daten (ohne Anschrift).
+Ton: «wir».
 
-components/
-  JsonLd.tsx              — Strukturierte Daten: ProfessionalService + FAQPage
-  CustomCursor.tsx      — Client-Component: individueller Cursor + Aura
-  MouseGlow.tsx          — Client-Component: dezenter Maus-Spotlight im Hintergrund
-  Header.tsx            — Sticky Navigation mit Scroll-Spy
-  GridBackground.tsx    — Wiederverwendbarer Tech-Grid-Hintergrund
-  Hero.tsx              — Hero-Section inkl. Badge, H1-Headline, CTAs, Trust-Badges
-  AnalysisTerminal.tsx  — Animiertes (simuliertes) Terminal-Signature-Element im Hero
-  ServiceMarquee.tsx     — Endlos-Ticker-Band mit den vier Leistungsbereichen
-  LiveAnalyzerSection.tsx — Section-Wrapper für die echte Live-Analyse
-  LiveAnalyzer.tsx        — Echtes Formular, ruft /api/analyze auf (kein Fake)
-  ExpertBadge.tsx          — Neongrünes Ansprechpartner-Icon (statt Foto)
-  ComparisonMatrix.tsx  — 3-Karten-Vergleich (KI vs. Agentur vs. Hybrid)
-  FunnelSection.tsx      — Section-Wrapper für das Formular
-  FunnelForm.tsx         — 4-Schritte-Funnel mit Fortschrittsbalken
-  ChatDemoSection.tsx    — Section-Wrapper für die simulierte Chat-Demo
-  ChatDemo.tsx            — Simulierter (skriptierter) KI-Chat mit Human-Handoff
-  FAQ.tsx                 — Akkordeon (Fragen als <h3>, Daten aus lib/faq.ts)
-  Footer.tsx               — Footer mit Impressum/Datenschutz-Links
+## Grundsätze
 
-lib/
-  types.ts               — Typen für das Funnel-Payload
-  submitFunnel.ts         — Platzhalter-Funktion für den Make.com-Webhook
-  faq.ts                  — Zentrale FAQ-Daten (Quelle für UI + JSON-LD)
+1. **Keine Kundendaten:** keine Kundennamen, Referenzen, Fallstudien, Kundenstimmen,
+   Bewertungen oder Logos – weder sichtbar noch in strukturierten Daten.
+2. **Komplett digital:** keine Stockfotos, kein Film. Eigene Visuals (SVG, Code).
+   Einzige Darstellung von Menschen ist die Team-Illustration.
+3. **Beispiele neutral:** `beispiel-kuechenstudio.de`, keine echten Firmen.
+4. **Nichts erfinden:** fehlende Angaben als `[PLATZHALTER …]` (gestrichelt).
 
-## SEO & GEO Setup
+## Schalter zum Vergleichen (alle mit noindex)
 
-**Metadata API** (`app/layout.tsx`): Title/Description exakt wie spezifiziert,
-inkl. Title-Template (`%s | online-Agency.ai`) für Unterseiten, vollständiges
-OpenGraph- und Twitter-Card-Setup, `robots`-Direktiven, `canonical`-Alternates
-und Keywords. Impressum/Datenschutz haben eigene, ins Template greifende
-Titel + Canonicals.
+- `?stil=comic` – ganze Seite im Comic-Stil
+- `?stil=klassisch` – alte Fassung «Schwarz & Signal»
+- `?akzent=gruen|pink|lila` – andere Akzentfarbe (Standard Gelb)
+- `?team=a|b|c` – Team-Bild Original / Duoton / Strichzeichnung (Standard B)
+- `?stil=klassisch&koernung=aus` – Körnung aus
+- `?cursor=aus` – normaler Mauszeiger statt Comic-Mauszeiger
 
-**Semantische Struktur:** Genau ein `<h1>` (Hero-Headline), alle Section-Titel
-als `<h2>`, Unterebenen (Karten, Funnel-Schritte, FAQ-Fragen) als `<h3>` — FAQ
-folgt dabei bewusst dem WAI-ARIA-Accordion-Pattern (`<h3><button
-aria-expanded>…</button></h3>`, nicht umgekehrt). Rein dekorative Glyphen
-(✓, ×, →) sind `aria-hidden`, damit Screenreader sie nicht vorlesen. Es gibt
-aktuell keine `<img>`-Elemente im Projekt (bewusst Icons/Illustrationen statt
-Fotos) — das einzige SVG (`ExpertBadge.tsx`) ist dekorativ und korrekt
-`aria-hidden`, da der Name ("Jan J.") immer als sichtbarer Text daneben steht.
+## Aufbau
 
-**JSON-LD** (`components/JsonLd.tsx`): Ein `@graph` mit zwei Typen:
-- `ProfessionalService` (zusätzlich mit `MarketingAgency` als zweitem
-  `@type` — kein offizieller schema.org-Typ, aber wie gewünscht ergänzt)
-  mit Name, URL, Ansprechpartner (`employee`: Jan J.) und allen vier
-  Leistungen über `makesOffer`.
-- `FAQPage`, deren Fragen/Antworten direkt aus `lib/faq.ts` gezogen werden —
-  dieselbe Quelle, die auch das sichtbare FAQ-Akkordeon speist, damit UI und
-  strukturierte Daten nie auseinanderlaufen.
+- `app/page.tsx` – Startseite: Start (Titelpanel + Live-Analyse), So arbeiten wir (Strip), Leistungen,
+  Prüf es selbst (Live-Analyse, Vergleich, Umsatzrechner), Das bekommst du, Warum wir so arbeiten,
+  Das Netzwerk, Anfrage, Fragen
+- `app/grafikdesign/` – Leistungsseite «Grafik & Design» mit kostenlosem Marken-Check (strukturierte Daten: Service)
+- `app/unternehmensprofil/` – Faktenseite für Suchmaschinen und KI-Systeme (strukturierte Daten: AboutPage mit Organization); Daten und Prüfdatum in `lib/profil.ts`
+- `components/recht/` – Kopf-Panel «Das Kleingedruckte» und Inhaltsverzeichnis der Rechtsseiten (Impressum, Datenschutz)
+- `components/Hero.tsx` + `components/SubHeroLead.tsx` – Kopfbereich der Unterseiten: Visual der Leistung, Analyse-Feld mit Quelle (Seite, Leistung, Stadt)
+- `public/llms.txt` – Kurzfassung für KI-Systeme mit Links auf Profil, Leistungen und Rechtstexte
+- `app/api/marken-check/` – nimmt den Marken-Check samt Logo an, prüft Typ und Größe, reicht an Make.com weiter
+- `app/danke/` – Danke-Seite nach dem Funnel (noindex): 48 Stunden, nächste Schritte, Terminbuchung
+- `components/home/HeroScan.tsx`, `HeroLead.tsx` – Startgrafik, scannt die eingegebene Adresse
+- `components/lead/` – Live-Analyse (`LeadAnalyzer`), Bericht gegen E-Mail (`ReportForm`), Marken-Check (`MarkenCheck`),
+  Terminbuchung (`Booking`, lädt erst nach Einwilligung)
+- `components/visuals/` – Visuals der Leistungen (`ServiceVisuals`) und des Menüs (`MenuVis`)
+- `components/anim/` – Stage (einmal ablaufen, dann stehen) und Motive des Ablaufs
+- `components/ui/TeamImage.tsx` – Team-Illustration in drei Varianten, auch runde Köpfe
+- `components/MenuOverlay.tsx` – Vollbild-Menü mit Mini-Visuals
+- `components/home/HomeMotion.tsx` – Fixieren des Ablaufs mit GSAP + ScrollTrigger (nur Desktop)
+- `components/FunnelOverlay.tsx`, `FunnelForm.tsx` – Anfrage in 4 Schritten (Ziel → Website →
+  Zeitrahmen → Kontakt), danach Weiterleitung auf `/danke`
+- `components/Hero.tsx`, `LiveAnalyzerSection.tsx`, `ComparisonMatrix.tsx`, `FunnelSection.tsx`, `FAQ.tsx` –
+  Bausteine der SEO-Unterseiten (/seo-geo, /standorte/…). Titel, H1, Adressen, Meta und strukturierte
+  Daten unverändert; die Live-Analyse mit Bericht ist dort der wichtigste Einstieg.
+- `components/JsonLd.tsx` – bisherige strukturierte Daten, nur auf den Unterseiten
+- `components/home/HomeJsonLd.tsx` – strukturierte Daten der Startseite (ohne Bewertungen, ohne Projekte)
+- `lib/site.ts` – Name, E-Mail, Termin-Link. **Platzhalter hier ersetzen.**
+- `components/comic/ComicFooter.tsx` – Footer «Rückseite eines Comicheftes» (alle Seiten, DESIGN.md 10a)
+- `lib/report.ts` – Inhalt des Berichts (7 Prüfpunkte, «was es kostet, nichts zu tun», 3 Schritte)
+- `lib/leadSource.ts` – Herkunft jeder Anfrage (Button, Abschnitt, Seite, UTM)
+- `lib/track.ts` – Ereignisse an Google Analytics, nur nach Einwilligung
+- `vorlagen/bericht-email.html` – Vorlage für die Bericht-E-Mail (Make.com füllt die Felder)
 
-**robots.ts / sitemap.ts**: Next.js generiert daraus automatisch
-`/robots.txt` und `/sitemap.xml`. `/api/` ist für Crawler gesperrt.
+## Platzhalter ersetzen
 
-### Noch offen (bewusst nicht automatisch erledigt)
+In `lib/site.ts`: `bookingUrl` (Cal.com oder Calendly),
+`bookingConsent` (Name des Dienstes in Usercentrics). In `HomeJsonLd.tsx`: Foto-URL.
 
-- **`/public/og-image.png`** (1200×630) fehlt als echte Bilddatei — die
-  Metadata verweist bereits korrekt darauf, aber ohne Asset zeigen
-  Social-Media-Vorschauen aktuell kein Bild. Gleiches gilt für `favicon.ico`.
-- Domain in allen Dateien ist `https://online-agency.ai` — bei Bedarf global
-  ersetzen, falls die echte Domain abweicht.
+## Formularversand
 
+`lib/submitFunnel.ts` sendet das Anfrage-JSON an den Make.com-Webhook aus `NEXT_PUBLIC_MAKE_WEBHOOK_URL`
+(`.env.local`). Ohne Webhook wird der Versand nur simuliert. Neu im JSON: `website` und `message`
+(beide optional). Die Werte für `speed` sind gleich geblieben (`express-48h`, `sieben-tage`,
+`dreissig-tage`). Neu: Feld `ereignis` (`anfrage_gesendet` oder `bericht_angefordert`) und
+`quelle` (Button, Abschnitt, Seite, Einstiegsseite, UTM). Details: VEROEFFENTLICHUNG.md.
 
-## Was ist echt, was ist Demo?
+## Echte Funktionen
 
-Nicht alles auf der Seite ist eine echte Funktion — und das ist bewusst so
-getrennt, damit klar bleibt, was tatsächlich passiert:
+- Live-Analyse, Vergleich: echte Server-Abfrage über `/api/analyze` (7 technische Grundlagen).
+- Marken-Check: Upload über `/api/marken-check` (Ereignis `marken_check_angefordert`, Webhook `MAKE_WEBHOOK_URL`).
+- Umsatzrechner: rechnet im Browser; die Steigerung ist eine einstellbare Annahme.
+- Bericht anfordern: über `/api/bericht` an denselben Webhook (`MAKE_WEBHOOK_URL`, ersatzweise `NEXT_PUBLIC_MAKE_WEBHOOK_URL`).
 
-| Element | Status |
-| --- | --- |
-| **"Teste die KI-Analyse live"**-Section (`LiveAnalyzer.tsx`) | ✅ **Echt.** Ruft `/api/analyze` auf, der Server holt die eingegebene URL wirklich ab und wertet HTML/Antwortzeit aus. |
-| Hero-Terminal (`AnalysisTerminal.tsx`) | 🎭 Simuliert — feste Textzeilen mit `setTimeout`, dient als visuelles Signature-Element. |
-| Chat-Widget (`ChatDemo.tsx`) | 🎭 Simuliert — festes Gesprächsskript, keine echte KI-Anbindung. |
-| Funnel-Formular (`FunnelForm.tsx`) | ✅ Echt strukturiert, aber der Versand hängt vom konfigurierten Make.com-Webhook ab (siehe unten). |
+## Schutz
 
-### Wie die echte Analyse funktioniert (`app/api/analyze/route.ts`)
+- `/intern/lead-scout` und `/api/lead-scout`: Passwort per HTTP Basic Auth (`middleware.ts`,
+  Variablen `LEADSCOUT_USER`, `LEADSCOUT_PASSWORD`; ohne beide gesperrt).
+- Bremse pro IP für Analyse, Vergleich, Bericht, Marken-Check: 10 pro Stunde, 30 pro Tag (`lib/grenze.ts`,
+  optional Upstash über `UPSTASH_REDIS_REST_URL` und `UPSTASH_REDIS_REST_TOKEN`).
+- Website-Analyse nur für öffentliche Adressen, mit Zeitlimit, Größengrenze und geprüften Weiterleitungen
+  (`lib/sichererAbruf.ts`). Details: VEROEFFENTLICHUNG.md, Abschnitte 6 und 7.
 
-1. Nimmt eine URL per POST entgegen (`{ url: string }`).
-2. Validiert sie und blockt offensichtliche interne/lokale Ziele
-   (Basis-SSRF-Schutz — kein Ersatz für einen echten Egress-Proxy in
-   produktiven Setups mit höherem Traffic).
-3. Ruft die Seite serverseitig ab (Timeout: 12 Sekunden) und misst die
-   tatsächliche Antwortzeit.
-4. Parsed das HTML mit `cheerio` und prüft: HTTPS, Title-Tag-Länge,
-   Meta-Description, Anzahl H1-Tags, Alt-Text-Abdeckung bei Bildern,
-   Antwortzeit, Viewport-Meta-Tag (Mobile-Signal).
-5. Berechnet daraus einen einfachen, regelbasierten Score (0–100) und gibt
-   pro Kriterium eine Detail-Aussage zurück — keine KI-generierten Texte,
-   rein deterministische Prüfung.
+## Einwilligung
 
-**Bewusst nicht enthalten** (nächste Ausbaustufe, falls gewünscht):
-- Eine echte Lighthouse-/Core-Web-Vitals-Messung (aktuell nur rohe
-  Serverantwortzeit als Annäherung).
-- Eine KI-generierte inhaltliche Einschätzung (z. B. via Anthropic API) —
-  ließe sich ergänzen, sobald ein API-Key hinterlegt ist.
-- Eine echte GEO-Prüfung (Sichtbarkeit in KI-Suchantworten) — dafür bräuchte
-  es zusätzliche Abfragen bei den jeweiligen KI-Suchsystemen.
-- Persistenz/Rate-Limiting — aktuell kann die Route beliebig oft aufgerufen
-  werden; für den Live-Betrieb empfiehlt sich ein Rate-Limit pro IP.
-
-```
-
-## Make.com-Webhook anbinden
-
-Das Formular sammelt alle Antworten als typisiertes JSON
-(`FunnelPayload` in `lib/types.ts`). Aktuell wird dieses Objekt nur in der
-Konsole geloggt (`lib/submitFunnel.ts`), damit der Funnel ohne Backend
-getestet werden kann.
-
-So aktivierst du den echten Versand:
-
-1. In Make.com ein Szenario mit einem **Custom Webhook**-Trigger anlegen.
-2. Die generierte Webhook-URL kopieren.
-3. Eine `.env.local`-Datei anlegen (Vorlage: `.env.local.example`) und dort
-   eintragen:
-
-   ```bash
-   NEXT_PUBLIC_MAKE_WEBHOOK_URL=https://hook.eu1.make.com/dein-webhook-pfad
-   ```
-
-4. Neu starten (`npm run dev` bzw. neu deployen) — `submitFunnelToWebhook`
-   sendet das Payload danach automatisch per `fetch` an Make.com.
-
-## Design-Tokens
-
-| Token | Wert |
-| --- | --- |
-| Hintergrund | `#050505` / `#030712` (`void-900` / `void-950`) |
-| Akzent | `#00FF66` (`signal-500`) |
-| Display-/Headline-Font | JetBrains Mono |
-| Body-Font | Inter |
-
-## Hinweise
-
-- Der Custom Cursor wird nur auf Geräten mit präzisem Zeigegerät
-  (`pointer: fine`) aktiviert und respektiert `prefers-reduced-motion`.
-- Alle Sections sind mobil-first responsive gebaut (Breakpoints: `sm`,
-  `md`, `lg`).
-- Impressum & Datenschutz sind bewusst als Platzhalter angelegt und müssen
-  vor Live-Schaltung mit echten, rechtssicheren Inhalten gefüllt werden.
+Usercentrics wird erst nach dem Laden der Seite nachgeladen (`next/script`, `lazyOnload`).
+Google Analytics bleibt wie bisher als `type="text/plain"` blockiert, bis Usercentrics es nach Einwilligung freigibt.
+Die Einwilligungslogik ist unverändert. Ereignisse (`lib/track.ts`) werden nur gesendet, wenn Analytics
+freigegeben ist. Der Terminkalender wird erst nach Einwilligung für den Buchungsdienst eingebettet.

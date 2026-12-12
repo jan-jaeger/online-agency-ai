@@ -73,19 +73,19 @@ export default function LeadScoutTool() {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="ziel-website.de"
-          className="w-full flex-1 rounded-lg border border-white/15 bg-void-900 px-4 py-3 font-mono text-[13.5px] text-white placeholder:text-white/25 outline-none transition-colors focus:border-signal-500"
+          className="w-full flex-1 rounded-sm border border-white/15 bg-void-900 px-4 py-3 font-mono text-[13.5px] text-white placeholder:text-fg-subtle outline-none transition-colors focus:border-signal-500"
         />
         <button
           type="submit"
           disabled={loading || !url.trim()}
-          className="shrink-0 rounded-lg bg-signal-500 px-6 py-3 font-mono text-[13px] font-bold text-void-950 shadow-glow-sm transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+          className="shrink-0 rounded-sm bg-signal-500 px-6 py-3 font-mono text-[13px] font-bold text-void-950 transition-colors hover:bg-signal-strong disabled:cursor-not-allowed disabled:opacity-40"
         >
           {loading ? "Analysiere…" : "Untersuchen"}
         </button>
       </form>
 
       {loading && (
-        <p className="mt-6 font-mono text-[12.5px] text-white/50">
+        <p className="mt-6 font-mono text-[12.5px] text-fg-muted">
           Server ruft die Seite ab, sucht Kontaktdaten und erkennt die Branche …
         </p>
       )}
@@ -99,22 +99,22 @@ export default function LeadScoutTool() {
       {!loading && result?.ok && (
         <div className="mt-8 space-y-6">
           {/* Übersicht */}
-          <div className="rounded-xl border border-white/10 bg-void-950/60 p-5">
+          <div className="rounded-md border border-white/10 bg-void-950/60 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-mono text-[13px] text-white/70">{result.url}</p>
+              <p className="font-mono text-[13px] text-fg-muted">{result.url}</p>
               <p className="font-mono text-2xl font-bold text-signal-400">
                 {result.score}
-                <span className="text-sm text-white/30">/100</span>
+                <span className="text-sm text-fg-subtle">/100</span>
               </p>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3 font-mono text-[12.5px]">
               <div>
-                <p className="text-white/35">Branche (erkannt)</p>
-                <p className="mt-0.5 text-white/80">{result.industry}</p>
+                <p className="text-fg-subtle">Branche (erkannt)</p>
+                <p className="mt-0.5 text-fg">{result.industry}</p>
               </div>
               <div>
-                <p className="text-white/35">E-Mail gefunden</p>
-                <p className="mt-0.5 text-white/80">
+                <p className="text-fg-subtle">E-Mail gefunden</p>
+                <p className="mt-0.5 text-fg">
                   {result.email ?? "— nicht gefunden, bitte manuell suchen"}
                 </p>
               </div>
@@ -122,8 +122,8 @@ export default function LeadScoutTool() {
           </div>
 
           {/* Checks */}
-          <div className="rounded-xl border border-white/10 bg-void-950/60 p-5">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-white/35">
+          <div className="rounded-md border border-white/10 bg-void-950/60 p-5">
+            <p className="font-mono text-[12px] text-fg-subtle">
               Gefundene Punkte
             </p>
             <ul className="mt-3 space-y-2">
@@ -132,8 +132,8 @@ export default function LeadScoutTool() {
                 return (
                   <li key={check.label} className="flex items-start gap-2.5 font-mono text-[12.5px]">
                     <span className={style.color}>{style.icon}</span>
-                    <span className="text-white/70">
-                      {check.label}: <span className="text-white/50">{check.detail}</span>
+                    <span className="text-fg-muted">
+                      {check.label}: <span className="text-fg-muted">{check.detail}</span>
                     </span>
                   </li>
                 );
@@ -143,22 +143,22 @@ export default function LeadScoutTool() {
 
           {/* E-Mail-Entwurf */}
           {result.draft && (
-            <div className="rounded-xl border border-signal-500/25 bg-signal-500/[0.05] p-5">
+            <div className="rounded-md border border-signal-500/25 bg-signal-500/[0.05] p-5">
               <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-signal-400">
+                <p className="font-mono text-[12px] text-signal-400">
                   E-Mail-Entwurf
                 </p>
                 <button
                   onClick={copyDraft}
-                  className="rounded-md border border-signal-500/40 px-3 py-1 font-mono text-[11px] text-signal-400 transition-colors hover:bg-signal-500/10"
+                  className="rounded-sm border border-signal-500/40 px-3 py-1 font-mono text-[11px] text-signal-400 transition-colors hover:bg-signal-500/10"
                 >
                   {copied ? "Kopiert ✓" : "Kopieren"}
                 </button>
               </div>
-              <p className="mt-3 font-mono text-[12.5px] text-white/70">
+              <p className="mt-3 font-mono text-[12.5px] text-fg-muted">
                 Betreff: {result.draft.subject}
               </p>
-              <pre className="mt-2 whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-white/60">
+              <pre className="mt-2 whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-fg-muted">
                 {result.draft.body}
               </pre>
             </div>

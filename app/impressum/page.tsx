@@ -1,66 +1,67 @@
+import JsonLd from "@/components/JsonLd";
+import RechtKopf from "@/components/recht/RechtKopf";
 export const metadata = {
   title: "Impressum",
   alternates: { canonical: "/impressum" },
 };
 
+/** Impressum: Gestaltung als Steckbrief mit Plaketten, Rechtstext Wort für Wort unverändert */
 export default function ImpressumPage() {
   return (
-    <main>
-      <div className="mx-auto max-w-3xl space-y-8 px-6 pb-24 pt-36 lg:px-8">
+    <main className="ca-seite recht">
+      {/* Bisherige strukturierte Daten – auf Unterseiten unverändert */}
+      <JsonLd />
+      <div className="mx-auto max-w-content px-5 pb-24 pt-12 sm:px-8 lg:px-12 lg:pt-16">
+        <RechtKopf titel="Impressum" />
 
-        {/* Titel */}
-        <div className="border-b border-white/10 pb-6">
-          <h1 className="font-mono text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Impressum
-          </h1>
-        </div>
+        <article data-rechtstext className="recht-papier on-paper recht-steckbrief mt-12 lg:mt-16">
+          {/* Angaben gemäß § 5 TMG */}
+          <section className="recht-zeile recht-zeile-kopf">
+            <p className="recht-name">online-agency.ai</p>
+            <p className="recht-anschrift">
+              Jan Jäger<br />
+              Stieglesfeld 13<br />
+              72401 Haigerloch
+            </p>
+          </section>
 
-        {/* Angaben gemäß § 5 TMG */}
-        <section className="space-y-2">
-          <p className="text-lg font-semibold text-white">online-agency.ai</p>
-          <p className="leading-relaxed text-white/60">
-            Jan Jäger<br />
-            Stieglesfeld 13<br />
-            72401 Haigerloch
-          </p>
-        </section>
+          {/* Kontakt */}
+          <section className="recht-zeile">
+            <h2 className="recht-plakette">Kontakt</h2>
+            <div className="recht-knoepfe">
+              <p>
+                <strong>Telefon:</strong>{" "}
+                <a href="tel:+4974749546880" className="recht-knopf">
+                  +49 7474 95 46 880
+                </a>
+              </p>
+              <p>
+                <strong>E-Mail:</strong>{" "}
+                <a href="mailto:kontakt@online-agency.ai" className="recht-knopf">
+                  kontakt@online-agency.ai
+                </a>
+              </p>
+            </div>
+          </section>
 
-        {/* Kontakt */}
-        <section className="space-y-3 border-t border-white/10 pt-6">
-          <h2 className="font-mono text-xl font-semibold text-signal-400">Kontakt</h2>
-          <p className="leading-relaxed text-white/60">
-            <strong className="text-white">Telefon:</strong> +49 7474 95 46 880<br />
-            <strong className="text-white">E-Mail:</strong>{" "}
-            <a
-              href="mailto:kontakt@online-agency.ai"
-              data-cursor-hover
-              className="text-signal-400 transition-colors hover:text-signal-300 hover:underline"
-            >
-              kontakt@online-agency.ai
-            </a>
-          </p>
-        </section>
+          {/* Umsatzsteuer-ID */}
+          <section className="recht-zeile">
+            <h2 className="recht-plakette">Umsatzsteuer-ID</h2>
+            <p>
+              Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br />
+              <span className="recht-wert">DE 292119679</span>
+            </p>
+          </section>
 
-        {/* Umsatzsteuer-ID */}
-        <section className="space-y-3 border-t border-white/10 pt-6">
-          <h2 className="font-mono text-xl font-semibold text-signal-400">Umsatzsteuer-ID</h2>
-          <p className="leading-relaxed text-white/60">
-            Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br />
-            <span className="font-mono text-white">DE 292119679</span>
-          </p>
-        </section>
-
-        {/* Verbraucherstreitbeilegung */}
-        <section className="space-y-3 border-t border-white/10 pt-6">
-          <h2 className="font-mono text-xl font-semibold text-signal-400">
-            Verbraucherstreitbeilegung / Universalschlichtungsstelle
-          </h2>
-          <p className="leading-relaxed text-white/60">
-            Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren
-            vor einer Verbraucherschlichtungsstelle teilzunehmen.
-          </p>
-        </section>
-
+          {/* Verbraucherstreitbeilegung */}
+          <section className="recht-zeile">
+            <h2 className="recht-plakette">Verbraucherstreitbeilegung / Universalschlichtungsstelle</h2>
+            <p>
+              Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren
+              vor einer Verbraucherschlichtungsstelle teilzunehmen.
+            </p>
+          </section>
+        </article>
       </div>
     </main>
   );

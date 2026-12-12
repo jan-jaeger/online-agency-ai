@@ -1,0 +1,822 @@
+/* ═══════════ Test-Varianten «Graphic Novel» ═══════════
+   ?stil=comic      → html.stil-comic.comic-voll: ganze Seite im Comic-Stil
+   ?stil=comic-mix  → html.stil-comic.comic-mix: Comic nur als Erzählebene (.c-welt),
+                      Rest im klaren, technischen Standard (Variablen wie heute)
+   Ausnahme zur Regel «kein heller Papierton». Genau eine Druckfarbe (Standard Gelb
+   #FFE600, umschaltbar mit ?akzent=).
+   Lesbarkeit: Rasterpunkte nie hinter oder auf Text – nur in versetzten Schatten,
+   Rinnsteinen, textfreien Flächen und Bildern. Text immer einfarbig und scharf.
+   .c-klar: Bereiche mit viel Text bzw. Eingaben (FAQ, Bericht, Formular, Funnel) im
+   klaren Stil – Comic nur im Rahmen und in der Überschrift. */
+
+.v-std, .v-comic { display: contents; }
+html:not(.stil-comic) .v-comic, html.stil-comic .v-std { display: none; }
+html.stil-comic .std-head, html.stil-comic .std-rail, html.stil-comic .std-mbar { display: none !important; }
+
+/* Farben der Comic-Welt: ganze Seite (voll) bzw. nur .c-welt (mix) */
+html.comic-voll,
+html.comic-mix .c-welt {
+  --c-ink-950: 246 243 236;   /* Papierweiß #F6F3EC */
+  --c-ink-900: 238 233 221;   /* #EEE9DD, zweiter Grund */
+  --c-ink-800: 255 255 255;   /* Panels, Felder */
+  --c-ink-700: 232 226 211;
+  --c-line: 17 17 17;
+  --c-line-strong: 17 17 17;
+  --c-fg: 17 17 17;           /* Tuscheschwarz #111 */
+  --c-fg-muted: 58 54 49;     /* #3A3631 */
+  --c-fg-subtle: 84 79 71;    /* #544F47 */
+  --c-on-accent: 17 17 17;
+  --c-warn: 138 83 0;         /* #8A5300 */
+  --c-bad: 179 38 30;         /* #B3261E */
+  --c-paper: 255 255 255;
+  --c-paper-card: 255 255 255;
+  --c-paper-line: 17 17 17;
+  --c-paper-fg: 17 17 17;
+  --c-paper-muted: 58 54 49;
+  /* abgeleitete Werte neu auflösen (sonst gelten die dunklen vom :root) */
+  --ink-950: rgb(var(--c-ink-950));
+  --ink-900: rgb(var(--c-ink-900));
+  --ink-800: rgb(var(--c-ink-800));
+  --ink-700: rgb(var(--c-ink-700));
+  --line: rgb(var(--c-line));
+  --line-strong: rgb(var(--c-line-strong));
+  --fg: rgb(var(--c-fg));
+  --fg-muted: rgb(var(--c-fg-muted));
+  --fg-subtle: rgb(var(--c-fg-subtle));
+  --warn: rgb(var(--c-warn));
+  --bad: rgb(var(--c-bad));
+  --paper: rgb(var(--c-paper));
+  --paper-card: rgb(var(--c-paper-card));
+  --paper-line: rgb(var(--c-paper-line));
+  --paper-fg: rgb(var(--c-paper-fg));
+  --paper-muted: rgb(var(--c-paper-muted));
+}
+html.stil-comic { --tusche: #111; --dot-k: radial-gradient(circle, rgb(17 17 17 / 0.85) 1.15px, transparent 1.6px); scroll-padding-top: 96px; }
+html.comic-voll { color-scheme: light; }
+html.comic-mix .c-welt { color: rgb(var(--c-fg)); }
+html.stil-comic ::selection { background: rgb(var(--accent)); color: #111; }
+html.stil-comic main { position: relative; z-index: 0; }
+
+/* Fokus: Tusche-Rahmen plus Druckfarben-Ring */
+:is(html.comic-voll, html.comic-mix .c-welt) :focus-visible {
+  outline: 3px solid var(--tusche);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px rgb(var(--accent));
+  border-radius: 0;
+}
+
+/* Akzent als Text: Schwarz mit Marker (gelber Text wäre auf Papier unlesbar). Text bleibt einfarbig. */
+:is(html.comic-voll, html.comic-mix .c-welt) :is(.text-signal, .text-signal-400, .text-signal-500, .c-ok) {
+  color: var(--tusche);
+  text-decoration-line: underline;
+  text-decoration-color: rgb(var(--accent));
+  text-decoration-thickness: 0.42em;
+  text-underline-offset: -0.22em;
+  text-decoration-skip-ink: none;
+}
+:is(html.comic-voll, html.comic-mix .c-welt) .text-signal-ink { color: rgb(var(--accent-ink)); }
+:is(html.comic-voll, html.comic-mix .c-welt) :is(.hover\:text-signal:hover, .group:hover .group-hover\:text-signal) { color: var(--tusche); text-decoration-thickness: 3px; }
+:is(html.comic-voll, html.comic-mix .c-welt) .border-signal { border-color: var(--tusche); }
+
+/* Überschriften kräftig; zweiter Teil großer Überschriften als gelber Erzählerkasten */
+:is(html.comic-voll, html.comic-mix .c-welt) :is(h1, h2) { font-weight: 900; letter-spacing: -0.035em; }
+:is(html.comic-voll, html.comic-mix .c-welt) .bt-bold { font-weight: 900; }
+:is(html.comic-voll, html.comic-mix .c-welt) .bt-thin {
+  display: inline-block;
+  margin-top: 0.18em;
+  padding: 0.04em 0.2em 0.1em;
+  font-weight: 800;
+  line-height: 1;
+  background: rgb(var(--accent));
+  color: var(--tusche);
+  border: 3px solid var(--tusche);
+  box-shadow: 5px 5px 0 var(--tusche);
+}
+
+/* Abschnitte als Panels: Rahmen, Rinnstein, versetzter Rasterschatten (liegt hinter dem
+   vollflächigen Abschnitt, sichtbar nur im Rinnstein) */
+html.comic-voll main > section,
+html.comic-mix main > section.c-welt,
+html.comic-mix section.c-page.c-welt {
+  position: relative;
+  margin: 22px 16px 30px;
+  border: 4px solid var(--tusche);
+  background-color: rgb(var(--c-ink-800));
+}
+html.comic-voll main > section::before,
+html.comic-mix main > section.c-welt::before,
+html.comic-mix section.c-page.c-welt::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  transform: translate(11px, 11px);
+  background-image: var(--dot-k);
+  background-size: 7px 7px;
+  z-index: -1;
+}
+html.comic-voll main > section:nth-of-type(even) { background-color: rgb(var(--c-ink-900)); }
+html.comic-mix section.c-page.c-welt { background-color: rgb(var(--c-ink-950)); }
+/* auf dunklem Grund: Schatten in der Druckfarbe */
+html.comic-mix main > section.c-welt::before,
+html.comic-mix section.c-page.c-welt::before {
+  background-image: radial-gradient(circle, rgb(var(--accent)) 1.5px, transparent 1.9px);
+  background-size: 8px 8px;
+}
+@media (min-width: 1024px) {
+  html.comic-voll main > section,
+  html.comic-mix main > section.c-welt,
+  html.comic-mix section.c-page.c-welt { margin: 28px 28px 38px; }
+}
+
+/* Kleine Panels (Visuals): weiß, ohne Muster, harter Schatten */
+:is(html.comic-voll, html.comic-mix .c-welt) .grid-panel {
+  background: #fff !important;
+  border: 3px solid var(--tusche) !important;
+  border-radius: 0 !important;
+  box-shadow: 7px 7px 0 var(--tusche);
+}
+
+/* Visuals in Tusche */
+:is(html.comic-voll, html.comic-mix .c-welt) .vis { color: var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .ln { stroke-width: 1.5; }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .ln-a { stroke: var(--tusche); stroke-width: 3; }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .ln-d { stroke: rgb(17 17 17 / 0.35); }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .fl-a { fill: rgb(var(--accent)); stroke: var(--tusche); stroke-width: 1.5; }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .fl-s { fill: #fff; }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .tx { fill: rgb(var(--c-fg-muted)); }
+:is(html.comic-voll, html.comic-mix .c-welt) .vis .tx-a { fill: var(--tusche); font-weight: 700; }
+:is(html.comic-voll, html.comic-mix .c-welt) .stroke-signal { stroke: var(--tusche); stroke-width: 2.5px; }
+:is(html.comic-voll, html.comic-mix .c-welt) .fill-signal { fill: rgb(var(--accent)); stroke: var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .doc-code .v { color: rgb(var(--accent-ink)); font-weight: 600; }
+
+/* Buttons, Felder, Auswahl im Comic-Stil – nicht in .c-klar (dort bleibt alles klar) */
+:is(html.comic-voll, html.comic-mix .c-welt) :is(.btn-p, .btn-s, .btn-d):not(.c-klar *) {
+  border: 3px solid var(--tusche);
+  border-radius: 0;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--tusche);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+:is(html.comic-voll, html.comic-mix .c-welt) .btn-s:not(.c-klar *) { background: #fff; }
+:is(html.comic-voll, html.comic-mix .c-welt) .btn-d:not(.c-klar *) { background: var(--tusche); color: #fff; box-shadow: 4px 4px 0 rgb(var(--accent)); }
+:is(html.comic-voll, html.comic-mix .c-welt) :is(.btn-p, .btn-s, .btn-d):not(.c-klar *):hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .btn-d:not(.c-klar *):hover:not(:disabled) { background: #333; box-shadow: 6px 6px 0 rgb(var(--accent)); }
+:is(html.comic-voll, html.comic-mix .c-welt) :is(.btn-p, .btn-s, .btn-d):not(.c-klar *):active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .in-c:not(.c-klar *) { border: 3px solid var(--tusche) !important; border-radius: 0; background: #fff; }
+:is(html.comic-voll, html.comic-mix .c-welt) .c-opt-on:not(.c-klar *) { background: rgb(var(--accent)) !important; box-shadow: 4px 4px 0 var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .scale-bar { top: 2px; height: 8px; outline: 2px solid var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) :is(.rounded-md, .rounded-sm):not(.c-klar *) { border-radius: 0; }
+/* klar: Felder mit sauberer, normaler Linie, Buttons ohne Comic-Schatten */
+html.comic-voll .c-klar :is(input, textarea, select):not([type=checkbox]):not([type=radio]) { background: #fff; }
+html.comic-voll .c-klar .btn-d { background: var(--tusche); color: #fff; }
+
+/* Panel: Tusche-Rahmen per Ausschnitt, damit auch schräge Kanten einen Rahmen haben */
+.c-panel { position: relative; list-style: none; --cut: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+.c-cut-a { --cut: polygon(0 0, 100% 14px, 100% 100%, 0 calc(100% - 10px)); }
+.c-cut-b { --cut: polygon(0 10px, 100% 0, 100% calc(100% - 12px), 0 100%); }
+.c-cut-c { --cut: polygon(12px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.c-cut-d { --cut: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 8px 100%); }
+.c-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate(10px, 10px);
+  background-image: var(--dot-k);
+  background-size: 7px 7px;
+  clip-path: var(--cut);
+}
+.c-frame { position: relative; height: 100%; padding: 4px; background: var(--tusche); clip-path: var(--cut); }
+.c-inner { position: relative; height: 100%; background: #fff; clip-path: var(--cut); overflow: hidden; }
+
+
+/* Comic-Bild: Druckfarbe als Raster (Maske), darüber die Tusche */
+.c-img { overflow: hidden; background: rgb(var(--c-ink-950)); }
+:where(.c-img) { position: relative; }
+.c-zoom { position: absolute; inset: 0; }
+.c-ton {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--accent));
+  -webkit-mask: var(--ton-s) var(--pos, center) / cover no-repeat;
+  mask: var(--ton-s) var(--pos, center) / cover no-repeat;
+}
+@media (min-width: 900px) {
+  .c-ton { -webkit-mask-image: var(--ton-l); mask-image: var(--ton-l); }
+}
+.c-tusche { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); }
+html.stil-comic .team-v { display: none !important; }
+html.stil-comic .team-v-comic { display: block !important; }
+
+/* Erzählerkasten, Sprechblase, Bildschirm */
+.c-caption {
+  display: inline-block;
+  background: rgb(var(--accent));
+  color: var(--tusche);
+  border: 3px solid var(--tusche);
+  box-shadow: 5px 5px 0 var(--tusche);
+  padding: 0.55em 0.8em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.c-caption-lg { padding: 0.55em 0.75em 0.7em; }
+.c-caption-lg .c-h1 { font-size: clamp(2.2rem, 4.1vw, 4.4rem); line-height: 0.92; font-weight: 900; letter-spacing: -0.045em; }
+.c-caption-sub { margin-top: 0.5em; font-size: clamp(1rem, 1.5vw, 1.3rem); font-weight: 600; letter-spacing: -0.01em; }
+.c-num { display: inline-block; margin-right: 0.45em; padding: 0 0.35em; background: var(--tusche); color: #fff; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.85em; font-weight: 500; }
+.c-kicker { display: inline-block; background: var(--tusche); color: #fff; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; padding: 0.2em 0.55em; }
+.c-h2 { font-size: clamp(2.4rem, 5.6vw, 5rem); line-height: 0.92; font-weight: 900; letter-spacing: -0.045em; color: var(--tusche); }
+.c-h2 span { display: table; margin-top: 0.15em; padding: 0 0.18em 0.06em; background: rgb(var(--accent)); border: 3px solid var(--tusche); box-shadow: 5px 5px 0 var(--tusche); }
+
+.c-bubble {
+  --tx: 30%;
+  position: relative;
+  background: #fff;
+  color: var(--tusche);
+  border: 3px solid var(--tusche);
+  border-radius: 1.6em;
+  padding: 0.9em 1.3em 0.95em;
+  text-align: center;
+  transform-origin: var(--tx) 120%;
+}
+.c-bubble-text { font-weight: 800; font-size: clamp(1.05rem, 1.55vw, 1.35rem); line-height: 1.15; letter-spacing: -0.01em; }
+.c-bubble-by { margin-top: 0.4em; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; color: rgb(var(--c-fg-muted)); }
+.c-bubble::before,
+.c-bubble::after { content: ""; position: absolute; clip-path: polygon(0 0, 100% 0, 28% 100%); }
+.c-bubble::before { width: 32px; height: 30px; bottom: -28px; left: var(--tx); background: var(--tusche); }
+.c-bubble::after { width: 22px; height: 23px; bottom: -19px; left: calc(var(--tx) + 4.5px); background: #fff; }
+.c-tail-unten-links { --tx: 18%; }
+.c-tail-unten-mitte { --tx: 44%; }
+.c-tail-unten-rechts { --tx: 66%; }
+/* Spitze nach oben links (zeigt auf den Laptop, nicht auf eine Person) */
+.c-tail-oben-links { --tx: 16%; transform-origin: var(--tx) -20%; }
+.c-tail-oben-links::before { bottom: auto; top: -28px; clip-path: polygon(0 0, 100% 100%, 34% 100%); }
+.c-tail-oben-links::after { bottom: auto; top: -19px; clip-path: polygon(0 0, 100% 100%, 34% 100%); }
+/* schmale Panels: Eingabe und Button untereinander */
+.c-narrow form .sm\:flex-row { flex-direction: column; }
+
+.c-screen {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  width: min(300px, calc(100% - 28px));
+  padding: 12px;
+  background: #fff;
+  border: 3px solid var(--tusche);
+  box-shadow: 5px 5px 0 var(--tusche);
+}
+.c-screen-form { left: 14px; right: auto; width: min(230px, calc(100% - 28px)); }
+.c-screen-report { width: min(250px, calc(100% - 28px)); padding: 4px; }
+
+/* Startbereich */
+/* Grundsatz «Gesichter frei»: auf den Köpfen im Titelbild liegt nie etwas.
+   Handy/Tablet: Bild, darunter Überschrift, darunter die Analyse-Karte (nur optisch umgestellt,
+   im HTML bleibt die H1 vorn). Computer: Bild unbeschnitten, Kasten oben über der Wand,
+   Karte nur über dem Fenster, Stern am rechten Kartenrand. */
+.c-hero-inner { display: flex; flex-direction: column; }
+.c-hero-title { position: relative; z-index: 2; order: 2; padding: 18px 16px 12px; }
+.c-hero-pic { position: relative; order: 1; aspect-ratio: 1600 / 1307; }
+.c-hero-img { position: absolute; inset: 0; }
+.c-hero-bubble { position: absolute; z-index: 2; right: 10px; bottom: 10px; max-width: 168px; padding: 0.7em 0.9em 0.75em; }
+.c-hero-bubble .c-bubble-text { font-size: 0.95rem; }
+/* Handy/Tablet: zwei Rollen-Blasen oben im Bild (Wand), Spitze nach unten zur Person */
+.c-hero-bubble.c-hero-bubble-l,
+.c-hero-bubble.c-hero-bubble-r { top: 8px; bottom: auto; max-width: min(240px, calc(50% - 12px)); padding: 0.55em 0.7em 0.6em; border-radius: 1.2em; }
+.c-hero-bubble.c-hero-bubble-l { left: 8px; right: auto; --tx: 30%; }
+.c-hero-bubble.c-hero-bubble-r { right: 8px; left: auto; --tx: 70%; }
+/* Spitzen kurz und neben die Köpfe (links Pflanze, rechts Fenster) */
+.c-hero-bubble-l::before, .c-hero-bubble-r::before { height: 20px; bottom: -18px; }
+.c-hero-bubble-l::after, .c-hero-bubble-r::after { height: 14px; bottom: -11px; }
+.c-hero-bubble-l .c-bubble-text, .c-hero-bubble-r .c-bubble-text { font-size: 0.8125rem; }
+.c-hero-bubble-l .c-bubble-by, .c-hero-bubble-r .c-bubble-by { margin-top: 0.3em; font-size: 0.6875rem; }
+/* Handy: Blasen unter dem Bild nebeneinander, Spitze nach oben zur Person – nichts liegt im Bild */
+@media (max-width: 639px) {
+  .c-hero-pic { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0 12px; aspect-ratio: auto; }
+  .c-hero-img { position: relative; inset: auto; grid-column: 1 / -1; aspect-ratio: 1600 / 1307; }
+  .c-hero-bubble.c-hero-bubble-l, .c-hero-bubble.c-hero-bubble-r { position: relative; top: auto; left: auto; right: auto; max-width: none; margin: 24px 0 4px; }
+  .c-hero-bubble.c-hero-bubble-l { --tx: 62%; }
+  .c-hero-bubble.c-hero-bubble-r { --tx: 30%; }
+  .c-hero-bubble-l::before, .c-hero-bubble-r::before { bottom: auto; top: -18px; clip-path: polygon(100% 0, 66% 100%, 0 100%); }
+  .c-hero-bubble-l::after, .c-hero-bubble-r::after { bottom: auto; top: -11px; clip-path: polygon(100% 0, 66% 100%, 0 100%); }
+  .c-hero-title { padding-top: 22px; }
+}
+@media (min-width: 640px) {
+  .c-hero-bubble.c-hero-bubble-l, .c-hero-bubble.c-hero-bubble-r { top: 14px; padding: 0.7em 0.9em 0.75em; }
+  .c-hero-bubble.c-hero-bubble-l { left: 14px; }
+  .c-hero-bubble.c-hero-bubble-r { right: 14px; }
+  .c-hero-bubble-l .c-bubble-text, .c-hero-bubble-r .c-bubble-text { font-size: 0.95rem; }
+  .c-hero-bubble-l .c-bubble-by, .c-hero-bubble-r .c-bubble-by { font-size: 0.75rem; }
+}
+@media (min-width: 1024px) {
+  .c-hero-inner { display: block; padding-top: 72px; }
+  .c-hero-title .c-h1 { font-size: clamp(2.2rem, 3.5vw, 4.4rem); }
+  .c-hero-pic { position: relative; margin: 0; aspect-ratio: 1600 / 1307; border-top: 4px solid var(--tusche); }
+  .c-hero-title { position: absolute; left: 20px; top: 12px; max-width: 86%; padding: 0; }
+  .c-hero-bubble { right: 24px; bottom: 26px; max-width: 260px; padding: 0.9em 1.3em 0.95em; }
+  .c-hero-bubble .c-bubble-text { font-size: clamp(1.05rem, 1.55vw, 1.35rem); }
+  /* zwei Rollen-Blasen unten im Bild, Spitze nach oben rechts zur Person; Gesichter bleiben frei */
+  .c-hero-bubble.c-hero-bubble-l,
+  .c-hero-bubble.c-hero-bubble-r { top: auto; bottom: 26px; max-width: 236px; --tx: 70%; transform-origin: var(--tx) -20%; }
+  .c-hero-bubble.c-hero-bubble-l { left: 3%; right: auto; max-width: min(236px, 43%); }
+  .c-hero-bubble.c-hero-bubble-r { left: 49%; right: auto; max-width: min(236px, 36%); }
+  .c-hero-bubble.c-hero-bubble-l::before, .c-hero-bubble.c-hero-bubble-r::before { height: 30px; bottom: auto; top: -28px; clip-path: polygon(100% 0, 66% 100%, 0 100%); }
+  .c-hero-bubble.c-hero-bubble-l::after, .c-hero-bubble.c-hero-bubble-r::after { height: 23px; bottom: auto; top: -19px; clip-path: polygon(100% 0, 66% 100%, 0 100%); }
+}
+
+/* Computer mit Seitenleisten (Bild kleiner): Blasen etwas kompakter, damit die Spitze unter dem Kinn bleibt */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .c-hero-bubble.c-hero-bubble-l, .c-hero-bubble.c-hero-bubble-r { bottom: 14px; padding: 0.6em 0.85em 0.65em; }
+  .c-hero-bubble-l .c-bubble-text, .c-hero-bubble-r .c-bubble-text { font-size: 0.95rem; }
+}
+
+/* Comic-Strip */
+.c-strip { display: grid; gap: 22px; grid-template-columns: 1fr; }
+.c-strip-inner { min-height: 360px; }
+.c-strip-cap { position: absolute; z-index: 2; left: 14px; top: 14px; max-width: calc(100% - 28px); font-size: 0.9375rem; }
+.c-strip-bubble { position: absolute; z-index: 2; right: 16px; top: 36%; max-width: 220px; }
+.c-strip-screen { display: flex; flex-direction: column; gap: 16px; padding: 16px; background-color: #fff; }
+.c-strip-screen .c-screen { position: static; width: auto; }
+.c-strip-cap-top { position: static; align-self: flex-start; }
+@media (min-width: 1024px) {
+  .c-strip { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px; }
+  .c-s1 { grid-column: span 7; }
+  .c-s2 { grid-column: span 5; }
+  .c-s3 { grid-column: span 3; }
+  .c-s4 { grid-column: span 5; }
+  .c-s5 { grid-column: span 4; }
+  .c-strip-inner { min-height: 440px; }
+}
+
+
+/* Mix: Übergang Comic → echte Analyse. Das Titel-Panel ist Comic, die Analyse
+   «springt» als echte, klare Karte aus dem Panel heraus (mit Knall-Stern dahinter). */
+.c-burst, .c-echt-hinweis { display: none; }
+html.comic-mix .c-hero-titelpanel { padding: 7px; background: rgb(246 243 236); clip-path: var(--cut); }
+html.comic-mix .c-hero-titelpanel::before { display: none; }
+html.comic-mix .c-echt::before { display: none; }
+html.comic-mix .c-echt .c-frame { background: none; padding: 0; clip-path: none; }
+html.comic-mix .c-echt .c-inner {
+  clip-path: none;
+  overflow: visible;
+  background: rgb(var(--c-ink-800));
+  border: 1px solid rgb(var(--c-line-strong));
+  border-radius: 6px;
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75);
+}
+html.comic-mix .c-hero-analyse { isolation: isolate; z-index: 3; margin: 26px 0 0 14px; }
+html.comic-mix .c-burst {
+  display: block;
+  position: absolute;
+  right: -14px;
+  top: -42px;
+  width: 88px;
+  height: 88px;
+  z-index: -1;
+  fill: rgb(var(--accent));
+  stroke: #111;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+html.comic-mix .c-echt-hinweis { display: inline; }
+html.comic-mix .c-echt .c-kicker { background: rgb(var(--accent)); color: #111; }
+html.comic-mix .c-hero-ergebnis { margin-top: 18px; }
+@media (min-width: 1024px) {
+  html.comic-mix .c-hero-titelpanel { grid-column: 1 / span 8; grid-row: 1; }
+  html.comic-mix .c-hero-analyse { grid-column: 8 / span 5; grid-row: 1; align-self: end; margin: 0 0 -48px 28px; }
+  html.comic-mix .c-hero-ergebnis { grid-row: 2; margin-top: 96px; }
+  html.comic-mix .c-burst { left: auto; right: -46px; top: -58px; width: 124px; height: 124px; }
+}
+
+/* Rechte Spitze der Sprechblase (für Blasen links von der Figur) */
+.c-tail-rechts::before, .c-tail-rechts::after { left: auto; bottom: auto; }
+
+/* «Das Netzwerk»: Gründerpanel und Rollenkarten in der Comic-Welt */
+:is(html.comic-voll, html.comic-mix .c-welt) .net-founder > :first-child { border: 4px solid var(--tusche); border-radius: 0; box-shadow: 9px 9px 0 var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .net-founder-cap {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 0.35em 0.7em;
+  background: rgb(var(--accent));
+  color: var(--tusche);
+  border: 3px solid var(--tusche);
+  box-shadow: 4px 4px 0 var(--tusche);
+  font-weight: 600;
+}
+:is(html.comic-voll, html.comic-mix .c-welt) .net-card { background: #fff; border: 3px solid var(--tusche); border-radius: 0; box-shadow: 5px 5px 0 var(--tusche); }
+:is(html.comic-voll, html.comic-mix .c-welt) .net-card h3 { font-weight: 800; }
+.role-group-item { display: block; box-shadow: 0 0 0 2px rgb(var(--c-ink-950)); }
+.role-group-item svg { display: block; }
+
+/* ─── Kopf: oberes Comic-Panel. Linie unten, darunter versetzter Rasterstreifen
+   auf eigenem Papiergrund (kein Muster hinter Text). Wird beim Scrollen schmaler. ─── */
+.c-head { position: sticky; top: 0; z-index: 45; color: var(--tusche); }
+.c-head-in {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 72px;
+  padding: 0 16px;
+  background: rgb(var(--c-ink-950));
+  border-bottom: 4px solid var(--tusche);
+  transition: height 0.25s ease;
+}
+.c-head::after {
+  content: "";
+  display: block;
+  height: 9px;
+  margin-left: 12px;
+  background-color: rgb(var(--c-ink-950));
+  background-image: var(--dot-k);
+  background-size: 6px 6px;
+}
+.c-head.is-schmal .c-head-in { height: 56px; }
+.c-logo { display: flex; align-items: center; flex-shrink: 0; color: var(--tusche); text-decoration: none; }
+.logo-v { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 40px; height: 40px; transition: width 0.25s ease, height 0.25s ease; }
+.is-schmal .logo-mark { width: 32px; height: 32px; }
+.wm { display: none; isolation: isolate; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; transition: font-size 0.25s ease; }
+.is-schmal .wm { font-size: 1.0625rem; }
+.wm-marker { position: relative; padding: 0 0.1em; }
+.wm-marker::before { content: ""; position: absolute; z-index: -1; inset: 0.2em -0.04em 0.02em; background: rgb(var(--accent)); transform: skewX(-9deg) rotate(-1.5deg); }
+.wm-ai { color: rgb(var(--c-fg-muted)); font-weight: 700; }
+.logo-m { display: block; }
+
+.c-nav { display: none; margin-left: auto; }
+.c-nav ul { display: flex; gap: 18px; }
+.c-nav a { position: relative; isolation: isolate; display: inline-block; padding: 6px 2px; font-size: 0.9375rem; font-weight: 700; color: var(--tusche); text-decoration: none; white-space: nowrap; }
+.c-nav a::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -4px;
+  right: -4px;
+  bottom: 5px;
+  height: 0.6em;
+  background: rgb(var(--accent));
+  transform: scaleX(0) skewX(-10deg) rotate(-1.2deg);
+  transform-origin: left center;
+}
+.c-nav a:hover::after, .c-nav a.is-aktiv::after { transform: scaleX(1) skewX(-10deg) rotate(-1.2deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .c-nav a::after { transition: transform 0.32s cubic-bezier(0.3, 0.9, 0.3, 1); }
+}
+
+.c-head-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.c-status { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--tusche); font-size: 0.8125rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.c-status:hover .c-status-text { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.c-status-text { display: inline-flex; align-items: center; }
+.c-status-dot { width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #15803d; box-shadow: 0 0 0 2px var(--tusche); }
+.c-status-kurz { display: none; }
+.c-head-cta { display: none !important; }
+.c-menu-btn { display: flex; width: 46px; height: 46px; align-items: center; justify-content: center; background: #fff; border: 3px solid var(--tusche); box-shadow: 3px 3px 0 var(--tusche); color: var(--tusche); }
+/* Statusform je Breite (Logo darf nie abgeschnitten werden, siehe tools/headcheck.js):
+   Handy: 2 Avatare + «Antwort 48 h» · 640–1279: Navigation im Menü, Status lang ·
+   1280–1599: Navigation im Kopf, Status nur «Antwort 48 h» (ohne Avatare bis 1439) · ab 1600: alles */
+.c-status-on { display: inline-flex; align-items: center; }
+@media (max-width: 639px), (min-width: 1280px) and (max-width: 1599px) {
+  .c-status-on, .c-status-lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .c-status-kurz { display: inline; }
+}
+@media (max-width: 639px) {
+  .c-status-av .role-group-item:nth-child(n + 3) { display: none; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .c-status-av { display: none; }
+  .c-head-in { gap: 20px; }
+  .c-nav ul { gap: 14px; }
+}
+@media (min-width: 640px) {
+  .wm { display: inline; }
+  .c-head-cta { display: inline-flex !important; }
+  .c-head-in { padding: 0 24px; gap: 24px; }
+}
+@media (min-width: 1280px) {
+  .c-nav { display: block; }
+  .c-head-right { margin-left: 0; }
+  .c-menu-btn { display: none; }
+}
+
+/* ─── Seitenleisten ab 1100 px: links Kapitelregister, rechts Sidekick ─── */
+.c-reg, .c-side { display: none; }
+@media (min-width: 1100px) {
+  html.stil-comic .site-frame { padding-left: 84px; padding-right: 184px; padding-bottom: 0; }
+  html.stil-comic.sk-zu .site-frame { padding-right: 84px; }
+  /* Kopf über die ganze Breite, die Leisten beginnen darunter */
+  .c-head { margin-left: -84px; margin-right: -184px; }
+  html.sk-zu .c-head { margin-right: -84px; }
+  .c-reg, .c-side { display: flex; }
+  .c-mbar { display: none !important; }
+}
+/* Sicherheitsnetz: Logo und Kopf-Button schrumpfen nie; reicht der Platz doch einmal nicht
+   (z. B. andere Schrift), gibt die Navigation nach statt das Logo */
+.c-head-in > .c-logo, .c-head-right { flex-shrink: 0; }
+.c-nav { min-width: 0; }
+
+.c-reg {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: 84px;
+  flex-direction: column;
+  align-items: center;
+  padding: 104px 0 24px;
+  background: rgb(var(--c-ink-950));
+  border-right: 4px solid var(--tusche);
+  color: var(--tusche);
+}
+.c-reg-logo { display: none; }
+.c-reg-nav { position: relative; flex: 1; width: 100%; max-height: 640px; display: flex; justify-content: center; }
+.c-reg-nav ol { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+.c-reg-spine, .c-reg-ink { position: absolute; top: 6px; bottom: 6px; left: 50%; width: 8px; margin-left: -4px; }
+.c-reg-spine { background: #fff; border: 2px solid var(--tusche); }
+.c-reg-ink { background: var(--tusche); transform: scaleY(0); transform-origin: top; }
+@media (prefers-reduced-motion: no-preference) {
+  .c-reg-ink { transition: transform 0.4s ease-out; }
+}
+.c-reg-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 36px;
+  background: #fff;
+  border: 3px solid var(--tusche);
+  box-shadow: 3px 3px 0 var(--tusche);
+  color: var(--tusche);
+  text-decoration: none;
+}
+.c-reg-tile[data-zustand="aktuell"] { background: rgb(var(--accent)); }
+/* gelesen: Rasterpunkte in der Fläche, die Nummer liegt auf einem weißen Feld */
+.c-reg-tile[data-zustand="gelesen"] { background-color: #fff; background-image: radial-gradient(circle, #111 1.1px, transparent 1.5px); background-size: 5px 5px; }
+.c-reg-num { padding: 0 3px; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 700; line-height: 1.25; }
+.c-reg-tile[data-zustand="gelesen"] .c-reg-num { background: #fff; outline: 2px solid #fff; }
+.c-reg-label {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  padding: 4px 10px;
+  background: #fff;
+  border: 3px solid var(--tusche);
+  box-shadow: 3px 3px 0 var(--tusche);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+}
+.c-reg-tile:hover .c-reg-label, .c-reg-tile:focus-visible .c-reg-label { transform: translateY(-50%) scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .c-reg-label { transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1); }
+}
+
+.c-side {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 40;
+  width: 184px;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 96px 14px 24px;
+  background: rgb(var(--c-ink-950));
+  border-left: 4px solid var(--tusche);
+  color: var(--tusche);
+}
+.c-side-toggle { align-self: flex-start; display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; background: #fff; border: 3px solid var(--tusche); box-shadow: 2px 2px 0 var(--tusche); font-size: 1.25rem; font-weight: 900; line-height: 1; color: var(--tusche); }
+.c-side-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; width: 100%; }
+.c-side-bubble { --tx: 42%; width: 100%; padding: 0.75em 0.8em 0.8em; font: inherit; cursor: pointer; }
+.c-side-bubble:hover { background: rgb(var(--accent)); }
+.c-side-bubble:hover::after { background: rgb(var(--accent)); }
+.c-side-text { display: block; font-size: 0.9375rem; font-weight: 800; line-height: 1.2; color: var(--tusche); }
+.c-side-figur { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.c-side-rolle { padding: 2px 8px; background: var(--tusche); color: #fff; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; }
+.c-side-foot { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.c-side-mail { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; background: #fff; border: 3px solid var(--tusche); box-shadow: 3px 3px 0 var(--tusche); color: var(--tusche); }
+.c-sticker {
+  display: block;
+  width: 100%;
+  padding: 0.7em 0.5em;
+  background: rgb(var(--accent));
+  border: 3px solid var(--tusche);
+  box-shadow: 4px 4px 0 var(--tusche);
+  color: var(--tusche);
+  font-size: 0.9375rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  transform: rotate(-4deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c-sticker { transition: transform 0.15s ease; }
+  .c-sticker:hover { transform: rotate(-2deg) scale(1.04); }
+}
+html.sk-zu .c-side { width: 84px; padding-left: 8px; padding-right: 8px; }
+html.sk-zu .c-side-toggle { align-self: center; }
+html.sk-zu .c-sticker { width: auto; padding: 0.8em 0.45em; writing-mode: vertical-rl; transform: rotate(180deg); }
+
+/* Sprechblase ploppt beim Abschnittswechsel kurz auf */
+@keyframes c-pop { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .c-pop { animation: c-pop 0.38s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+}
+
+/* ─── Handy und Tablet: Leiste unten mit Sidekick-Sprechblase in Kurzform ─── */
+.c-mbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: rgb(var(--c-ink-950));
+  border-top: 4px solid var(--tusche);
+  color: var(--tusche);
+}
+.c-mbar-who { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.c-mbar-text { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; }
+.c-mbar-rolle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.6875rem; color: rgb(var(--c-fg-muted)); }
+.c-mbar-blase { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; margin-top: 2px; padding: 0.2em 0.7em 0.25em; overflow: hidden; background: #fff; border: 2.5px solid var(--tusche); border-radius: 0.9em 0.9em 0.9em 0.2em; font-size: 0.8125rem; font-weight: 800; line-height: 1.15; }
+.c-mbar-cta { display: inline-flex; flex-shrink: 0; max-width: 112px; min-height: 48px; align-items: center; justify-content: center; padding: 4px 12px; background: rgb(var(--accent)); color: var(--tusche); font-size: 0.875rem; font-weight: 800; line-height: 1.1; text-align: center; text-decoration: none; }
+@media (min-width: 480px) { .c-mbar-cta { max-width: none; } }
+
+/* ─── Bewegung: nur mit JS und ohne reduzierte Bewegung (ComicMotion setzt .c-anim) ─── */
+html.c-anim .c-panel,
+html.comic-voll.c-anim main > section .grid-panel {
+  opacity: 0;
+  transform: translateY(40px) rotate(-0.8deg);
+  transition: opacity 0.55s ease calc(var(--i, 0) * 130ms), transform 0.75s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i, 0) * 130ms);
+}
+html.c-anim .c-panel:nth-child(even) { transform: translateX(46px) rotate(0.8deg); }
+html.c-anim :is(.c-panel, main > section .grid-panel).c-in { opacity: 1; transform: none; }
+html.comic-mix.c-anim .c-hero-analyse { transform: translate(-36px, -46px) scale(0.8) rotate(-4deg); transition: opacity 0.3s ease 0.5s, transform 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) 0.5s; }
+html.comic-mix.c-anim .c-hero-analyse .c-burst { transform: scale(0); transform-origin: 50% 50%; transition: transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) 0.45s; }
+html.comic-mix.c-anim .c-hero-analyse.c-in .c-burst { transform: none; }
+html.c-anim .c-panel .c-bubble { opacity: 0; transform: scale(0.35); transition: opacity 0.15s ease calc(var(--i, 0) * 130ms + 550ms), transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1) calc(var(--i, 0) * 130ms + 550ms); }
+html.c-anim .c-panel.c-in .c-bubble { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .c-zoom { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .c-panel:hover .c-zoom { transform: scale(1.05); }
+}
+
+/* content-visibility bildet einen eigenen Stapel: der Rasterschatten (::before, z-index -1)
+   läge dann über dem Abschnittsgrund und damit hinter dem Text. Im Comic-Test aus. */
+html.stil-comic .cv-auto { content-visibility: visible; contain: none; contain-intrinsic-size: none; }
+
+/* ─── Footer: «Rückseite eines Comicheftes» (components/comic/ComicFooter.tsx) ───
+   Rasterpunkte nur in textfreien Flächen (versetzte Schatten). Text immer auf Weiß,
+   Papier oder Gelb. Bewegung nur mit JS und ohne reduzierte Bewegung. */
+.c-rueck { position: relative; margin: 22px 16px 30px; border: 4px solid var(--tusche); background: rgb(var(--c-ink-950)); color: var(--tusche); }
+.c-rueck::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  transform: translate(11px, 11px);
+  background-image: var(--dot-k);
+  background-size: 7px 7px;
+}
+html.comic-mix .c-rueck::before { background-image: radial-gradient(circle, rgb(var(--accent)) 1.5px, transparent 1.9px); background-size: 8px 8px; }
+
+.c-ende-wrap { padding: 26px 14px 10px; }
+.c-ende { --cut: polygon(0 0, 100% 14px, 100% 100%, 0 calc(100% - 10px)); position: relative; }
+.c-ende::before { content: ""; position: absolute; inset: 0; transform: translate(10px, 10px); background-image: var(--dot-k); background-size: 7px 7px; clip-path: var(--cut); }
+.c-ende-rahmen { position: relative; padding: 4px; background: var(--tusche); clip-path: var(--cut); }
+.c-ende-innen { position: relative; padding: 30px 18px 30px; background: #fff; clip-path: var(--cut); }
+.c-ende-kasten {
+  display: inline-block;
+  margin: 0;
+  padding: 0.3em 0.45em 0.4em;
+  background: rgb(var(--accent));
+  border: 3px solid var(--tusche);
+  box-shadow: 6px 6px 0 var(--tusche);
+  color: var(--tusche);
+  transform: rotate(-1deg);
+}
+.c-ende-a { display: block; font-size: clamp(2.7rem, 9vw, 7.5rem); line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; }
+.c-ende-b { display: block; margin-top: 0.28em; text-wrap: balance; font-size: clamp(1.3rem, 3.3vw, 2.8rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.03em; }
+.c-ende-form { margin-top: 34px; }
+.c-ende-ergebnis { margin-top: 30px; padding-top: 26px; border-top: 3px solid var(--tusche); }
+
+.c-heft { position: relative; margin-top: 30px; border-top: 4px solid var(--tusche); background: rgb(var(--c-ink-900)); }
+.c-heft-in { display: grid; gap: 40px; padding: 60px 18px 36px; }
+.c-heft-logo { display: inline-flex; align-items: center; gap: 14px; color: var(--tusche); text-decoration: none; }
+.c-heft-mark { width: 64px; height: 64px; flex-shrink: 0; }
+.c-heft-wm { isolation: isolate; font-size: 1.45rem; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; }
+.c-heft-ausgabe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.875rem; }
+.c-heft-nr { padding: 0.15em 0.55em; background: var(--tusche); color: #fff; }
+.c-heft-monat { font-weight: 600; }
+.c-strichcode { display: block; width: 132px; height: 52px; margin-top: 18px; border: 2px solid var(--tusche); }
+
+.c-preis {
+  position: absolute;
+  z-index: 2;
+  top: -50px;
+  right: 12px;
+  display: flex;
+  width: 100px;
+  height: 100px;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--accent));
+  border: 3px solid var(--tusche);
+  border-radius: 50%;
+  box-shadow: 4px 4px 0 var(--tusche);
+  color: var(--tusche);
+  transform: rotate(-12deg);
+}
+.c-preis-in { display: flex; width: calc(100% - 12px); height: calc(100% - 12px); flex-direction: column; align-items: center; justify-content: center; border: 2px dashed var(--tusche); border-radius: 50%; line-height: 1; text-align: center; }
+.c-preis-was { font-size: 0.8125rem; font-weight: 800; }
+.c-preis-betrag { margin-top: 3px; font-size: 1.85rem; font-weight: 900; letter-spacing: -0.04em; white-space: nowrap; }
+
+.c-heft-titel { display: inline-block; padding-bottom: 2px; border-bottom: 3px solid var(--tusche); font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; }
+.c-inhalt ol { display: grid; gap: 8px; margin-top: 16px; }
+.c-inhalt-link { display: inline-flex; min-height: 44px; align-items: center; gap: 14px; color: var(--tusche); font-size: 1.0625rem; font-weight: 700; text-decoration: none; }
+.c-inhalt-nr {
+  display: inline-flex;
+  width: 46px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  background: #fff linear-gradient(rgb(var(--accent)), rgb(var(--accent))) no-repeat 0 0 / 0% 100%;
+  border: 3px solid var(--tusche);
+  box-shadow: 3px 3px 0 var(--tusche);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.c-inhalt-link:is(:hover, :focus-visible) .c-inhalt-nr { background-size: 100% 100%; }
+.c-inhalt-link:is(:hover, :focus-visible) .c-inhalt-label { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+
+.c-kontakt { display: flex; flex-direction: column; align-items: flex-start; }
+.c-kontakt-mail { margin-top: 16px; color: var(--tusche); font-size: 1.125rem; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.c-kontakt-mail:hover { text-decoration-thickness: 3px; }
+.c-kontakt-btn { margin-top: 20px; }
+
+.c-heft-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; padding: 16px 18px 20px; border-top: 3px solid var(--tusche); color: rgb(var(--c-fg-muted)); font-size: 0.875rem; line-height: 1.5; }
+.c-heft-copy { margin-left: auto; }
+.c-heft-fuss ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.c-heft-fuss :is(a, button) { display: inline-flex; min-height: 32px; align-items: center; padding: 0; background: none; border: 0; color: var(--tusche); font: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.c-heft-fuss :is(a, button):hover { text-decoration-thickness: 2px; }
+
+@media (min-width: 640px) {
+  .c-heft-in { grid-template-columns: 1fr 1fr; }
+  .c-heft-marke { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .c-rueck { margin: 28px 28px 38px; }
+  .c-ende-wrap { padding: 44px 44px 12px; }
+  .c-ende-innen { padding: 56px 56px 50px; }
+  .c-ende-form { margin-top: 44px; }
+  .c-heft { margin-top: 40px; }
+  .c-heft-in { grid-template-columns: 1.35fr 1fr 1fr; gap: 48px; padding: 60px 44px 44px; }
+  .c-heft-marke { grid-column: auto; }
+  .c-heft-mark { width: 92px; height: 92px; }
+  .c-heft-wm { font-size: 2rem; }
+  .c-preis { top: -70px; right: 6%; width: 144px; height: 144px; }
+  .c-preis-was { font-size: 1rem; }
+  .c-preis-betrag { font-size: 2.7rem; }
+  .c-heft-fuss { padding: 18px 44px 22px; }
+}
+/* breite Bildschirme: Rasterfläche rechts im letzten Panel (dort steht kein Text) */
+@media (min-width: 1180px) {
+  .c-ende-innen::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 22%;
+    background-image: radial-gradient(circle, rgb(var(--accent)) 2.4px, transparent 2.9px), radial-gradient(circle, #111 1.1px, transparent 1.5px);
+    background-size: 10px 10px, 10px 10px;
+    background-position: 0 0, 5px 5px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 70%);
+    mask-image: linear-gradient(to right, transparent, #000 70%);
+    pointer-events: none;
+  }
+  .c-ende-kasten, .c-ende-form { position: relative; z-index: 1; max-width: 74%; }
+}
+
+/* Bewegung: letztes Panel schiebt sich ins Bild, Preis-Sticker klebt sich mit kleinem Wackeln drauf */
+.c-ende.is-warten:not(.is-da) { opacity: 0; transform: translateY(72px) rotate(-1.2deg); }
+.c-ende.is-da { transition: opacity 0.45s ease, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.c-heft.is-warten:not(.is-da) .c-preis { opacity: 0; }
+.c-heft.is-da .c-preis { animation: c-kleben 0.75s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s both; }
+@keyframes c-kleben {
+  0% { opacity: 0; transform: scale(1.8) rotate(-38deg); }
+  45% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+  62% { transform: scale(1.03) rotate(-15deg); }
+  80% { transform: scale(0.99) rotate(-10.5deg); }
+  100% { opacity: 1; transform: rotate(-12deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c-inhalt-nr { transition: background-size 0.22s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-ende, .c-heft .c-preis { opacity: 1 !important; animation: none !important; transition: none !important; }
+  .c-ende { transform: none !important; }
+}

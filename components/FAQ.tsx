@@ -1,61 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { FAQS } from "@/lib/faq";
 
+/** Häufige Fragen der Unterseiten – Fragen und Antworten unverändert aus lib/faq.ts */
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const uid = useId();
 
   return (
-    <section id="faq" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-3xl px-6 lg:px-8">
-        <div className="text-center">
-          <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-signal-500">
+    <section id="faq" data-nav="FAQ" className="ca-sektion py-24 lg:py-32">
+      <div className="mx-auto grid max-w-content gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+        <div className="lg:col-span-4">
+          <p className="ca-label inline-flex items-center gap-3 text-small text-fg-muted">
+            <span aria-hidden="true" className="ca-marker h-px w-8 bg-signal" />
             Häufige Fragen
           </p>
-          <h2 className="mt-3 font-mono text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Bevor du startest
-          </h2>
+          <h2 className="mt-4 text-h2 font-semibold text-fg">Bevor du startest</h2>
         </div>
 
-        <div className="mt-12 divide-y divide-white/10 rounded-2xl border border-white/10 bg-void-950/50">
+        <div className="ca-panel ca-faq-liste border-t border-line lg:col-span-8">
           {FAQS.map((faq, i) => {
             const isOpen = openIndex === i;
+            const panel = `${uid}-p${i}`;
             return (
-              <div key={faq.q} className="px-6 sm:px-7">
+              <div key={faq.q} className="border-b border-line">
                 <h3>
                   <button
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : i)}
-                    data-cursor-hover
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                    aria-controls={panel}
+                    className="flex w-full items-center justify-between gap-6 py-6 text-left text-[1.1875rem] font-medium leading-snug text-fg transition-colors hover:text-signal"
                   >
-                    <span className="font-mono text-[14.5px] font-semibold text-white/90">
-                      {faq.q}
-                    </span>
+                    <span>{faq.q}</span>
                     <span
                       aria-hidden="true"
-                      className={`shrink-0 font-mono text-lg text-signal-500 transition-transform duration-300 ${
-                        isOpen ? "rotate-45" : "rotate-0"
+                      className={`ca-faq-plus shrink-0 font-mono text-[1.25rem] leading-none text-signal transition-transform duration-300 ${
+                        isOpen ? "rotate-45" : ""
                       }`}
                     >
                       +
                     </span>
                   </button>
                 </h3>
-                <div
-                  className={`grid overflow-hidden transition-all duration-300 ease-out ${
-                    isOpen
-                      ? "grid-rows-[1fr] opacity-100"
-                      : "grid-rows-[0fr] opacity-0"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="pb-5 text-[13.5px] leading-relaxed text-white/55">
-                      {faq.a}
-                    </p>
-                  </div>
+                <div id={panel} hidden={!isOpen} className="pb-7">
+                  <p className="max-w-prose text-body text-fg-muted">{faq.a}</p>
                 </div>
               </div>
             );

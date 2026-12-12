@@ -25,7 +25,7 @@ export const SERVICES: ServiceDef[] = [
     name: "SEO & GEO",
     shortName: "Suchmaschinenoptimierung",
     titleName: "SEO",
-    badgeText: "Kostenlose SEO & GEO-Analyse in 30 Sek.",
+    badgeText: "Kostenlose SEO & GEO-Analyse in wenigen Sekunden",
     description: (city) =>
       `Sichtbarkeit bei Google und in KI-Suchsystemen wie ChatGPT für Unternehmen in ${city} — von der technischen Analyse bis zur laufenden Betreuung.`,
     keywords: (city) => [
@@ -42,7 +42,7 @@ export const SERVICES: ServiceDef[] = [
     name: "Webdesign & High-Speed-Pages",
     shortName: "Webdesign",
     titleName: "Webdesign",
-    badgeText: "Kostenlose Website-Analyse in 30 Sek.",
+    badgeText: "Kostenlose Website-Analyse in wenigen Sekunden",
     description: (city) =>
       `Moderne, blitzschnelle Websites für Unternehmen in ${city} — von der Analyse bis zur schlüsselfertigen Umsetzung durch deinen Ansprechpartner.`,
     keywords: (city) => [
@@ -58,7 +58,7 @@ export const SERVICES: ServiceDef[] = [
     name: "SEA & Performance Marketing",
     shortName: "Google Ads",
     titleName: "SEA",
-    badgeText: "Kostenlose Kampagnen-Analyse in 30 Sek.",
+    badgeText: "Kostenlose Kampagnen-Analyse in wenigen Sekunden",
     description: (city) =>
       `Bezahlte Kampagnen, die für Unternehmen in ${city} wirklich konvertieren — von der Erstanalyse bis zur laufenden Kampagnenbetreuung.`,
     keywords: (city) => [
@@ -74,7 +74,7 @@ export const SERVICES: ServiceDef[] = [
     name: "E-Commerce & Shopsysteme",
     shortName: "Onlineshop-Optimierung",
     titleName: "E-Commerce",
-    badgeText: "Kostenlose Shop-Analyse in 30 Sek.",
+    badgeText: "Kostenlose Shop-Analyse in wenigen Sekunden",
     description: (city) =>
       `Onlineshops, die verkaufen — für Händler in ${city}, von der technischen Analyse bis zur vollständigen Umsetzung.`,
     keywords: (city) => [
@@ -90,7 +90,7 @@ export const SERVICES: ServiceDef[] = [
     name: "Meta Ads & Social Media Marketing",
     shortName: "Meta Ads",
     titleName: "Meta Ads",
-    badgeText: "Kostenlose Meta-Ads-Analyse in 30 Sek.",
+    badgeText: "Kostenlose Meta-Ads-Analyse in wenigen Sekunden",
     description: (city) =>
       `Facebook- und Instagram-Kampagnen, die für Unternehmen in ${city} wirklich Reichweite und Umsatz bringen — von der Zielgruppenanalyse bis zur Betreuung.`,
     keywords: (city) => [

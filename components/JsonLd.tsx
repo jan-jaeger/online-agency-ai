@@ -16,15 +16,17 @@ const professionalServiceSchema = {
   name: "online-Agency.ai",
   url: SITE_URL,
   description:
-    "KI-Speed trifft schlüsselfertige Umsetzung: kostenlose KI-Analyse in 30 Sekunden für SEO, GEO, SEA, Webdesign und E-Commerce — Umsetzung durch einen persönlichen Ansprechpartner.",
+    "KI-Speed trifft schlüsselfertige Umsetzung: kostenlose KI-Analyse in wenigen Sekunden für SEO, GEO, SEA, Webdesign und E-Commerce — Umsetzung durch einen persönlichen Ansprechpartner.",
   // areaServed bewusst weggelassen: online-Agency.ai arbeitet
   // standortunabhängig und betreut Kunden international, nicht nur
   // in Deutschland — eine feste Länder-Einschränkung wäre hier nicht
   // mehr zutreffend.
-  employee: {
+  // Jan Jäger nur als Gründer (wie auf der Startseite), ohne Anschrift
+  founder: {
     "@type": "Person",
-    name: "Jan J.",
-    jobTitle: "Persönlicher Ansprechpartner",
+    "@id": `${SITE_URL}/#jan-jaeger`,
+    name: "Jan Jäger",
+    jobTitle: "Gründer",
   },
   makesOffer: [
     {

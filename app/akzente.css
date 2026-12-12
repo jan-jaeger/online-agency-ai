@@ -1,0 +1,575 @@
+/* ─── Comic-Akzente für die klaren Abschnitte (DESIGN.md, Abschnitt 3a) ───
+   Wiederverwendbare Bausteine, nur im Comic-Stil (html.stil-comic). Bei ?stil=klassisch
+   bleibt alles wie bisher. Fließtext bleibt ruhig: keine Rasterpunkte hinter Text, keine
+   schiefen Textblöcke (schräg sind nur Plaketten und Stempel mit wenigen Zeichen).
+
+   .ca-sektion   Abschnittsübergang wie ein Panel-Wechsel: kräftige Linie mit kleiner Zacke
+   .ca-panel     Kasten/Karte/Spalte als Panel: kräftiger Rahmen, versetzter gelber Schatten
+   .ca-nr        Nummer (01, 02 …) als Plakette: gelber Kreis mit dickem Rand
+   .ca-marker    gelber Marker-Strich statt dünnem Spiegelstrich (zeichnet sich beim Einblenden)
+   .ca-stempel   Zusage, Kennzahl oder Preis als runder Stempel, leicht schräg, «landet»
+   Rahmenfarbe: --ca-rand (auf dunklem Grund hell, in der Comic-Welt und auf Papier Tusche). */
+
+html.stil-comic { --ca-rand: rgb(var(--c-fg)); }
+html.stil-comic .on-paper { --ca-rand: rgb(var(--c-paper-fg)); }
+
+/* Abschnittsübergang */
+html.stil-comic .ca-sektion { position: relative; border-top: 4px solid var(--ca-rand); }
+html.stil-comic .ca-sektion::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: clamp(20px, 7vw, 96px);
+  width: 30px;
+  height: 16px;
+  background: var(--ca-rand);
+  clip-path: polygon(0 0, 100% 0, 34% 100%);
+}
+
+/* Panel */
+html.stil-comic .ca-panel {
+  position: relative;
+  background-color: rgb(var(--c-ink-800));
+  border: 3px solid var(--ca-rand) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 0 rgb(var(--accent)), 6px 6px 0 3px var(--ca-rand);
+}
+html.stil-comic .ca-panel-flach { box-shadow: 5px 5px 0 0 rgb(var(--accent)), 5px 5px 0 3px var(--ca-rand); }
+@media (hover: hover) and (pointer: fine) {
+  html.stil-comic .ca-panel-hover:hover,
+  html.stil-comic .ca-panel-hover:focus-visible { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 0 rgb(var(--accent)), 11px 11px 0 3px var(--ca-rand); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.stil-comic .ca-panel-hover { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
+}
+
+/* Nummern-Plakette */
+html.stil-comic .ca-nr {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--accent));
+  border: 3px solid #111;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--ca-rand), 3px 4px 0 2.5px var(--ca-rand);
+  color: #111;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+html.stil-comic .ca-nr-klein { width: 2.125rem; height: 2.125rem; font-size: 0.8125rem; }
+
+/* Marker-Strich */
+html.stil-comic .ca-marker {
+  display: block;
+  width: 18px !important;
+  height: 7px !important;
+  margin-top: 0.55em !important;
+  background: rgb(var(--accent)) !important;
+  border-radius: 1px;
+  transform: skewX(-14deg) rotate(-4deg);
+  transform-origin: left center;
+}
+
+/* Stempel / Sticker */
+html.stil-comic .ca-stempel {
+  --s: 92px;
+  display: inline-flex;
+  width: var(--s);
+  height: var(--s);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--accent));
+  border: 3px solid #111;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--ca-rand), 4px 5px 0 2.5px var(--ca-rand);
+  color: #111;
+  rotate: -9deg;
+}
+html.stil-comic .ca-stempel-in {
+  display: flex;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #111;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+html.stil-comic .ca-stempel svg { width: 34px; height: 34px; }
+
+/* Bewegung (sparsam): Panels schieben sich ins Bild (.reveal), Marker zeichnen sich, Stempel landen.
+   Ohne JS oder bei reduzierter Bewegung steht alles sofort da. */
+@media (prefers-reduced-motion: no-preference) {
+  html.stil-comic.js .reveal .ca-marker { scale: 0 1; transition: scale 0.45s cubic-bezier(0.3, 1.2, 0.5, 1) 0.2s; }
+  html.stil-comic.js .reveal.is-in .ca-marker { scale: 1 1; }
+  html.stil-comic.js .reveal .ca-stempel { opacity: 0; }
+  html.stil-comic.js .reveal.is-in .ca-stempel { animation: ca-landen 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) calc(0.25s + var(--n, 0) * 0.15s) both; }
+}
+@keyframes ca-landen {
+  0% { opacity: 0; scale: 1.8; }
+  50% { opacity: 1; scale: 0.92; }
+  72% { scale: 1.04; }
+  100% { opacity: 1; scale: 1; }
+}
+
+/* Panels auf Papier (Anfrage-Bereich) */
+html.stil-comic .on-paper .ca-panel { background-color: rgb(var(--c-paper-card)); }
+
+/* Anwendungen in einzelnen Abschnitten */
+/* Werkzeug-Fläche (Prüf es selbst, Live-Analyse der Unterseiten) als Panel */
+html.stil-comic .ca-tab {
+  margin-top: 28px;
+  padding: 28px 18px 30px;
+  background-color: rgb(var(--c-ink-800));
+  border: 3px solid var(--ca-rand);
+  box-shadow: 6px 6px 0 0 rgb(var(--accent)), 6px 6px 0 3px var(--ca-rand);
+}
+@media (min-width: 640px) { html.stil-comic .ca-tab { padding: 36px 32px 38px; } }
+/* Kennzahl (Score) wie aufgedrückt */
+html.stil-comic .ca-score { display: inline-flex; padding: 0.1em 0.35em 0.15em; border: 3px solid var(--ca-rand); box-shadow: 5px 5px 0 rgb(var(--accent)); }
+/* Befunde mit Nummern-Plakette */
+html.stil-comic .ca-befunde li { grid-template-columns: 2.6rem 1fr; align-items: start; }
+/* FAQ als Panel, Plus-Zeichen in gelber Plakette */
+html.stil-comic .ca-faq-liste { padding: 0 20px; }
+@media (min-width: 640px) { html.stil-comic .ca-faq-liste { padding: 0 30px; } }
+html.stil-comic .ca-faq-liste > div:last-child { border-bottom: 0; }
+html.stil-comic :is(.ca-faq-icon, .ca-faq-plus) {
+  margin-right: 12px;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  color: #111;
+  box-shadow: 0 0 0 7px rgb(var(--accent)), 0 0 0 10px #111, 0 0 0 12.5px var(--ca-rand);
+}
+html.stil-comic .ca-faq-plus { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
+/* Vergleich «Zwei Welten. Ein System.»: drei Panels mit Abstand */
+html.stil-comic .ca-matrix { gap: 26px; border-top: 0; }
+html.stil-comic .ca-matrix > .ca-panel { padding: 28px 24px !important; border-left-width: 3px !important; }
+/* Marker vor kurzen Zeilen (Kicker) ohne Versatz */
+html.stil-comic .inline-flex > .ca-marker { margin-top: 0 !important; }
+
+/* «Was du von uns bekommst»: zwei Spalten als Panels, Zusagen als Stempel */
+.ca-stempel { display: none; }
+html.stil-comic .ca-spalte { padding: 22px 20px 8px; }
+html.stil-comic .ca-spalte ul { border-top-width: 0; }
+html.stil-comic .ca-spalte li:last-child { border-bottom: 0; }
+html.stil-comic .ca-zusagen { gap: 30px; padding-top: 26px; }
+html.stil-comic .ca-zusage { position: relative; min-height: 98px; padding-left: 112px; }
+html.stil-comic .ca-zusage .ca-stempel { position: absolute; left: 0; top: 0; }
+@media (min-width: 640px) {
+  html.stil-comic .ca-zusage { min-height: 0; padding-left: 0; }
+  html.stil-comic .ca-zusage .ca-stempel { position: relative; display: flex; margin: 0 0 16px 4px; }
+}
+html.stil-comic .ca-zusage:nth-child(2) .ca-stempel { rotate: 6deg; }
+html.stil-comic .ca-zusage:nth-child(3) .ca-stempel { rotate: -4deg; }
+
+/* Nur in einem Stil sichtbar (Diagramm im Abschnitt «Warum wir so arbeiten») */
+html.stil-comic .ca-nur-std, html:not(.stil-comic) .ca-nur-comic { display: none; }
+
+/* «Warum wir so arbeiten»: vier Punkte als Panels mit Plakette */
+html.stil-comic .ca-punkt { padding: 20px 20px 22px !important; }
+html.stil-comic .ca-punkt dt { align-items: center; }
+
+/* ── Rohrpost-Diagramm: fünf Stationen als kleine Panels, verbunden durch eine Leitung.
+   Die Kapsel (die Anfrage) fährt beim Erscheinen einmal durch und hält an jeder Station.
+   Handy: senkrecht, ab 1024 px waagerecht. Ohne JS/Bewegung: Kapsel steht am Ziel. ── */
+.ca-rohr { --g: 16px; --rohr: 22px; }
+.ca-rohr-feld { position: relative; padding-left: 50px; }
+.ca-rohr-stationen { display: grid; gap: var(--g); grid-auto-rows: 1fr; }
+.ca-rohr-leitung {
+  position: absolute;
+  left: 12px;
+  top: calc((100% - 4 * var(--g)) / 10);
+  bottom: calc((100% - 4 * var(--g)) / 10);
+  width: var(--rohr);
+  border: 3px solid var(--ca-rand);
+  border-radius: 11px;
+  background: rgb(var(--c-ink-950));
+  box-shadow: inset 4px 0 0 rgb(var(--accent) / 0.35);
+}
+.ca-station {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: 14px;
+  padding: 14px 16px;
+}
+.ca-station::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 50%;
+  width: 24px;
+  height: 12px;
+  margin-top: -6px;
+  border: 3px solid var(--ca-rand);
+  border-left: 0;
+  background: rgb(var(--c-ink-950));
+}
+.ca-station-kopf { display: flex; grid-row: span 3; align-items: center; gap: 10px; color: rgb(var(--c-fg)); }
+.ca-station-kopf .ca-nr { transform: rotate(-6deg); }
+.ca-station-t { font-size: 1.0625rem; font-weight: 700; line-height: 1.25; color: rgb(var(--c-fg)); }
+.ca-station-s { margin-top: 2px; font-size: 0.875rem; line-height: 1.4; color: rgb(var(--c-fg-muted)); }
+.ca-station-auto {
+  justify-self: start;
+  margin-top: 8px;
+  padding: 1px 8px 2px;
+  background: rgb(var(--accent));
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.ca-kapsel {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 16px;
+  height: 34px;
+  margin: -17px 0 0 -8px;
+  border: 3px solid #111;
+  border-radius: 8px;
+  background: linear-gradient(rgb(var(--accent)) 0 42%, #111 42% 54%, rgb(var(--accent)) 54%);
+  box-shadow: 0 0 0 2px var(--ca-rand);
+}
+.ca-rohr-notiz { margin-top: 22px; font-size: 0.875rem; color: rgb(var(--c-fg-muted)); }
+
+@media (min-width: 1024px) {
+  .ca-rohr { --g: 20px; }
+  .ca-rohr-feld { padding: 50px 0 0; }
+  .ca-rohr-stationen { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .ca-rohr-leitung {
+    left: calc((100% - 4 * var(--g)) / 10);
+    right: calc((100% - 4 * var(--g)) / 10);
+    top: 10px;
+    bottom: auto;
+    width: auto;
+    height: var(--rohr);
+    box-shadow: inset 0 4px 0 rgb(var(--accent) / 0.35);
+  }
+  .ca-station { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 16px 18px; }
+  .ca-station::before { left: 50%; top: -24px; width: 12px; height: 21px; margin: 0 0 0 -6px; border: 3px solid var(--ca-rand); border-top: 0; }
+  .ca-station-kopf { margin-bottom: 12px; }
+  .ca-station-s { margin-top: 4px; }
+  .ca-kapsel { left: 100%; top: 50%; width: 34px; height: 16px; margin: -8px 0 0 -17px; background: linear-gradient(90deg, rgb(var(--accent)) 0 42%, #111 42% 54%, rgb(var(--accent)) 54%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .ca-rohr .ca-kapsel { top: 0; }
+  html.js .ca-rohr.is-play .ca-kapsel { animation: ca-fahrt-y 4.6s cubic-bezier(0.5, 0, 0.3, 1) 0.2s both; }
+  html.js .ca-rohr.is-play .ca-station { animation: ca-ankunft 0.5s ease-out both; animation-delay: calc(0.2s + var(--n) * 1.08s); }
+  @media (min-width: 1024px) {
+    html.js .ca-rohr .ca-kapsel { top: 50%; left: 0; }
+    html.js .ca-rohr.is-play .ca-kapsel { animation-name: ca-fahrt-x; }
+  }
+}
+@keyframes ca-fahrt-y {
+  0%, 8% { top: 0; }
+  23%, 31% { top: 25%; }
+  46%, 54% { top: 50%; }
+  69%, 77% { top: 75%; }
+  92%, 100% { top: 100%; }
+}
+@keyframes ca-fahrt-x {
+  0%, 8% { left: 0; }
+  23%, 31% { left: 25%; }
+  46%, 54% { left: 50%; }
+  69%, 77% { left: 75%; }
+  92%, 100% { left: 100%; }
+}
+@keyframes ca-ankunft {
+  0% { transform: none; }
+  40% { transform: translate(-3px, -3px); box-shadow: 10px 10px 0 0 rgb(var(--accent)), 10px 10px 0 3px var(--ca-rand); }
+  100% { transform: none; }
+}
+
+/* ── Rohrpost im Comic-Strip (Panel 03 «Spezialist übernimmt») ── */
+.c-rohrpost { background-color: #fff; }
+.c-strip-inner.c-rohrpost { min-height: 470px; }
+.ca-rohrbild { position: absolute; left: 12px; right: 12px; bottom: 14px; top: 120px; width: calc(100% - 24px); height: calc(100% - 134px); }
+@media (min-width: 1024px) {
+  .c-strip-inner.c-rohrpost { min-height: 440px; }
+  .ca-rohrbild { top: 150px; height: calc(100% - 164px); }
+}
+.ca-rohr-tusche path { fill: none; stroke: #111; stroke-width: 26; stroke-linejoin: round; }
+.ca-rohr-innen path { fill: none; stroke: #fff; stroke-width: 17; stroke-linejoin: round; }
+.ca-rohr-weiche { fill: rgb(var(--accent)); stroke: #111; stroke-width: 3.5; }
+.ca-rolle { fill: #fff; stroke: #111; stroke-width: 3.5; }
+.ca-rolle-ziel { fill: rgb(var(--accent)); }
+.ca-rolle-text { fill: #111; font-size: 13px; font-weight: 800; }
+.ca-kapsel-k { fill: rgb(var(--accent)); stroke: #111; stroke-width: 3; }
+.ca-kapsel-band { stroke: #111; stroke-width: 4; }
+.ca-speed { stroke: #111; stroke-width: 2.5; stroke-linecap: round; }
+.ca-rohr-kapsel { transform: translate(110px, 300px) rotate(90deg); }
+/* Bewegung nur mit .c-anim (ComicMotion: JS an, keine reduzierte Bewegung) */
+html.c-anim .c-rohrpost .ca-rohr-kapsel { transform: translate(-60px, 60px); }
+html.c-anim .c-panel.c-in .c-rohrpost .ca-rohr-kapsel { animation: ca-schuss 1.6s cubic-bezier(0.55, 0, 0.35, 1) 0.7s both; }
+@keyframes ca-schuss {
+  0% { transform: translate(-60px, 60px) rotate(0deg); }
+  40% { transform: translate(98px, 60px) rotate(0deg); }
+  50% { transform: translate(110px, 86px) rotate(90deg); }
+  82% { transform: translate(110px, 308px) rotate(90deg); }
+  90% { transform: translate(110px, 294px) rotate(90deg); }
+  100% { transform: translate(110px, 300px) rotate(90deg); }
+}
+
+/* Karten-Raster (Standorte): Platz für den versetzten Schatten */
+html.stil-comic .ca-raster { gap: 26px 28px; }
+
+/* Marken-Check: Datei-Feld als Comic-Feld. Echtes input[type=file] (sr-only, fokussierbar),
+   sichtbar ist das Label «Logo auswählen»; Dateiname daneben, sauber gekürzt (Endung bleibt sichtbar).
+   Drag & Drop als Zusatz: gestrichelter Rahmen, beim Ziehen gelb. */
+.mc-drop {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 70px;
+  padding: 12px;
+  border: 2px dashed var(--ca-rand, rgb(var(--c-fg)));
+  border-radius: 4px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.mc-drop[data-ziehen] { border-style: solid; border-color: rgb(var(--accent)); background: rgb(var(--accent) / 0.08); }
+.mc-wahl {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid var(--ca-rand, rgb(var(--c-fg)));
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 0 rgb(var(--accent));
+  color: rgb(var(--c-fg));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s, color 0.12s;
+}
+.mc-wahl:hover { background: rgb(var(--accent)); color: #111; border-color: #111; }
+.mc-input:focus-visible + .mc-wahl { outline: 3px solid rgb(var(--accent)); outline-offset: 4px; }
+.mc-wahl:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 rgb(var(--accent)); }
+.mc-name { flex: 1 1 10rem; min-width: 0; font-size: 0.875rem; color: rgb(var(--c-fg) / 0.75); }
+@media (hover: none) { .mc-ziehen { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mc-wahl, .mc-drop { transition: none; } .mc-wahl:active { transform: none; } }
+
+/* ─── Unterseiten (v13): Kopfbereich und übrige Abschnitte im Stil der Startseite ───
+   .ca-seite     <main> der Unterseiten: Buttons mit kräftigem Rahmen und versetztem Schatten
+   .ca-label     Label über Überschriften als Mono-Plakette (statt dünnem Strich)
+   .ca-sticker   kleine Zusage als Sticker (gelb, Tuscherand, leicht schräg)
+   .ca-vis-panel Visual im Comic-Panel (Rahmen, gelber Schatten) */
+html.stil-comic .ca-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 9px 5px;
+  background: rgb(var(--accent));
+  color: #111;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+html.stil-comic .ca-label > .ca-marker,
+html.stil-comic .ca-label > [aria-hidden="true"] { display: none !important; }
+
+html.stil-comic .ca-seite :is(.btn-p, .btn-s):not(.c-klar *) {
+  border: 3px solid #111;
+  border-radius: 0;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--ca-rand), 5px 5px 0 2px var(--ca-rand);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+html.stil-comic .ca-seite .btn-s:not(.c-klar *) {
+  border-color: var(--ca-rand);
+  background: rgb(var(--c-ink-800));
+  box-shadow: 5px 5px 0 0 rgb(var(--accent)), 5px 5px 0 3px var(--ca-rand);
+}
+@media (hover: hover) and (pointer: fine) {
+  html.stil-comic .ca-seite .btn-p:not(.c-klar *):hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 0 0 0 2px var(--ca-rand), 7px 7px 0 2px var(--ca-rand); }
+  html.stil-comic .ca-seite .btn-s:not(.c-klar *):hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 rgb(var(--accent)), 7px 7px 0 3px var(--ca-rand); }
+}
+html.stil-comic .ca-seite :is(.btn-p, .btn-s):not(.c-klar *):active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 2px var(--ca-rand), 1px 1px 0 2px var(--ca-rand); }
+
+.ca-sticker { display: inline-flex; align-items: center; font-size: 0.875rem; }
+html.stil-comic .ca-sticker {
+  min-height: 36px;
+  padding: 4px 12px 5px;
+  background: rgb(var(--accent));
+  border: 3px solid #111;
+  box-shadow: 0 0 0 2px var(--ca-rand), 3px 4px 0 2px var(--ca-rand);
+  color: #111;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  rotate: -3deg;
+}
+html.stil-comic .ca-sticker-2 { rotate: 2.5deg; }
+html.stil-comic .ca-zusage-ruhig { color: rgb(var(--c-fg)); font-weight: 600; }
+
+/* Panel mit Visual im Kopfbereich */
+.ca-vis-panel { position: relative; }
+.ca-topo { position: relative; height: 260px; overflow: hidden; }
+.ca-topo svg { position: absolute; inset: 0; }
+.ca-topo .hs-topo path { stroke: rgb(var(--c-fg-subtle)); }
+.ca-topo .hs-topo path.hs-top { stroke: rgb(var(--accent)); stroke-width: 2; }
+.ca-pin { position: absolute; display: inline-flex; align-items: center; gap: 8px; color: #111; font-weight: 800; font-size: 0.9375rem; }
+.ca-pin-dot { width: 14px; height: 14px; border: 3px solid #111; border-radius: 50%; background: rgb(var(--accent)); box-shadow: 0 0 0 2px rgb(var(--c-fg)); }
+.ca-pin-name { padding: 3px 9px 4px; background: rgb(var(--c-fg)); border: 3px solid #111; }
+@media (min-width: 640px) { .ca-topo { height: 300px; } }
+html.stil-comic .ca-chip { display: inline-block; border: 2px solid #111; border-radius: 0 !important; box-shadow: 2px 2px 0 0 var(--ca-rand); rotate: -3deg; font-weight: 800; }
+.ca-kopf-feld form[data-pruefen] { max-width: 44rem; }
+.ca-kopf-feld form[data-pruefen] > p:empty { display: none; }
+
+/* ─── Namensschild an Sprechblasen (v14): Rolle als kleines gelbes Etikett oben links am Rand,
+   leicht überstehend; in der Blase steht nur die Aussage, Gesichter bleiben frei ─── */
+.c-namensschild {
+  position: absolute;
+  z-index: 2;
+  top: -0.95rem;
+  left: -0.7rem;
+  padding: 0.2rem 0.5rem;
+  background: rgb(var(--accent));
+  border: 2px solid #111;
+  color: #111;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+/* ─── Rechtsseiten (v14): Impressum und Datenschutz. Nur Gestaltung, Rechtstext unverändert ─── */
+.recht-panel {
+  position: relative;
+  margin: 0;
+  padding: 2.4rem 1.25rem 1.1rem;
+  background: #fff;
+  border: 3px solid #111;
+  box-shadow: 6px 6px 0 0 rgb(var(--accent)), 6px 6px 0 3px var(--ca-rand, #111);
+  color: #111;
+}
+.recht-panel-titel {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  padding: 0.25rem 0.6rem;
+  background: #111;
+  color: #fff;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+.recht-panel-szene { display: flex; flex-direction: column; align-items: flex-start; gap: 2.4rem; }
+.recht-blase { max-width: 22rem; }
+.recht-blase .c-bubble-text { font-size: 1.0625rem; }
+.recht-panel-team { margin-left: 6%; }
+
+.recht-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+@media (min-width: 1024px) { .recht-raster { grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; } }
+
+/* Inhaltsverzeichnis: Computer links, läuft mit; Handy aufklappbar */
+.recht-toc { position: sticky; top: 7.5rem; max-height: calc(100vh - 9rem); overflow: auto; padding: 2px 6px 6px 2px; }
+.recht-toc-titel { margin-bottom: 0.75rem; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; color: rgb(var(--c-fg-muted)); }
+.recht-toc-liste { display: grid; gap: 0.25rem; }
+.recht-toc-liste a { display: flex; align-items: flex-start; gap: 0.65rem; min-height: 44px; padding: 0.5rem 0.4rem; color: rgb(var(--c-fg-muted)); font-size: 0.9375rem; line-height: 1.35; text-decoration: none; border-left: 3px solid transparent; }
+.recht-toc-liste a:hover { color: rgb(var(--c-fg)); }
+.recht-toc-liste a[aria-current] { color: rgb(var(--c-fg)); font-weight: 700; border-left-color: rgb(var(--accent)); }
+.recht-toc-nr { flex-shrink: 0; min-width: 1.6rem; padding: 0.05rem 0.3rem; border: 2px solid var(--ca-rand, #fff); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; text-align: center; }
+.recht-toc-liste a[aria-current] .recht-toc-nr { background: rgb(var(--accent)); border-color: #111; color: #111; }
+.recht-toc-mobil { border: 3px solid var(--ca-rand, #fff); background: rgb(var(--c-ink-800)); }
+.recht-toc-mobil summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 1rem; font-weight: 700; color: rgb(var(--c-fg)); cursor: pointer; list-style: none; }
+.recht-toc-mobil summary::-webkit-details-marker { display: none; }
+.recht-toc-mobil summary::after { content: "+"; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 1.25rem; }
+.recht-toc-mobil[open] summary::after { content: "−"; }
+.recht-toc-mobil .recht-toc-liste { padding: 0 0.6rem 0.75rem; }
+
+/* Papier-Panel mit ruhiger Typografie (Zeilen max. ca. 70 Zeichen) */
+.recht-papier {
+  padding: clamp(1.5rem, 4.5vw, 3.75rem);
+  background: rgb(var(--c-paper));
+  border: 3px solid #111;
+  box-shadow: 8px 8px 0 0 rgb(var(--accent)), 8px 8px 0 3px var(--ca-rand, #111);
+  color: #262b28;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.recht-papier :is(.text-fg-muted, .text-white, .text-fg, .text-white\/85) { color: inherit; }
+.recht-papier :is(p, ul, h3, h4, h5, .recht-hinweis) { max-width: 68ch; }
+.recht-papier :is(p, li)[class] { line-height: 1.75; }
+.recht-papier p.text-sm { font-size: 0.9375rem; }
+.recht-papier :is(h2, h3, h4, h5)[class] { color: #0a0c0b; }
+.recht-papier h3[class] { margin-top: 2.75rem; margin-bottom: 0.75rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
+.recht-papier h4[class] { margin-top: 1.9rem; margin-bottom: 0.5rem; font-size: 1.0625rem; font-weight: 700; }
+.recht-papier h5[class] { margin-top: 1.5rem; font-size: 1rem; }
+.recht-papier li::marker { color: #111; }
+.recht-papier a:not(.recht-knopf)[class] { color: #0a0c0b; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.recht-papier a:not(.recht-knopf)[class]:hover { background: rgb(var(--accent)); text-decoration: none; }
+.recht-papier strong { color: #0a0c0b; }
+.recht-abschnitt { scroll-margin-top: 0.75rem; }
+.recht-abschnitt + .recht-abschnitt { margin-top: 3.5rem; padding-top: 3.25rem; border-top: 3px solid #111; }
+.recht-h2 { margin-bottom: 1.5rem; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+.recht-nr { display: inline-block; margin-right: 0.35rem; vertical-align: 0.12em; text-align: center; line-height: 1.3; min-width: 2.4rem; padding: 0.1rem 0.45rem; background: rgb(var(--accent)); border: 2px solid #111; box-shadow: 3px 3px 0 #111; color: #111; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8em; }
+.recht-hinweis { padding: 1.25rem 1.5rem; background: #fff; border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
+.recht-hinweis-titel { color: #0a0c0b; }
+
+/* Impressum: Steckbrief mit Plaketten */
+.recht-zeile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; padding: 1.75rem 0; border-top: 2px solid rgb(17 17 17 / 0.18); }
+.recht-zeile-kopf { padding-top: 0; border-top: 0; }
+@media (min-width: 768px) { .recht-zeile:not(.recht-zeile-kopf) { grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; } }
+.recht-name { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; color: #0a0c0b; }
+.recht-plakette { justify-self: start; align-self: start; max-width: 100%; padding: 0.25rem 0.6rem; background: rgb(var(--accent)); border: 2px solid #111; box-shadow: 3px 3px 0 #111; color: #111; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.recht-knoepfe { display: grid; gap: 0.9rem; }
+.recht-knoepfe p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.recht-knopf { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 1rem; background: #fff; border: 3px solid #111; box-shadow: 4px 4px 0 #111; color: #111; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s; }
+.recht-knopf:hover { background: rgb(var(--accent)); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #111; }
+.recht-knopf:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #111; }
+.recht-wert { font-family: var(--font-geist-mono), ui-monospace, monospace; font-weight: 700; color: #0a0c0b; }
+@media (prefers-reduced-motion: reduce) { .recht-knopf { transition: none; } .recht-knopf:hover, .recht-knopf:active { transform: none; } }
+.recht-papier :is(h2, h3, h4, h5) { hyphens: manual; overflow-wrap: break-word; }
+/* Namensschild im Sidekick und in der Handy-Leiste */
+.c-side-bubble { padding-top: 1.05em; }
+html.stil-comic .c-mbar { padding-top: 15px; }
+.c-mbar-blase-rahmen { position: relative; display: block; max-width: 100%; margin-top: 4px; }
+.c-mbar-blase-rahmen .c-namensschild { top: -0.8rem; left: -0.4rem; padding: 0.1rem 0.4rem; font-size: 0.625rem; }
+.c-mbar-blase-rahmen .c-mbar-blase { margin-top: 0; padding-top: 0.4em; }
+
+/* ─── Karten-Reihen (v14): gleich hoch, Plakette oben links, Überschrift mit fest reservierter Höhe
+   für 2 Zeilen, damit alle Texte auf derselben Linie beginnen ─── */
+.ca-karten { align-items: stretch; }
+.ca-karte { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+.ca-karte-titel {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(2 * 1.25em);
+  line-height: 1.25 !important;
+}
+html.stil-comic .ca-karten { gap: 28px; }
+html.stil-comic .ca-karte { padding: 20px 20px 24px !important; }
+html.stil-comic .ca-karte .ca-nr { margin-left: 2px; }
+/* Handy: untereinander, Überschrift ohne reservierte zweite Zeile */
+@media (max-width: 639px) { .ca-karte-titel { min-height: 0; } }
+/* «Was du bekommst» – Zusagen: Titel mit 2 reservierten Zeilen, Texte beginnen auf einer Linie */
+@media (min-width: 640px) { .ca-zusage-t { display: block; min-height: calc(2 * 1.35em); line-height: 1.35; } }
+/* Computer mit Seitenleisten (1024–1279 px): schmale Spalten – Rollen-Karten und Zusagen untereinander,
+   damit Texte nicht Wort für Wort umbrechen und auf einer Linie beginnen */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ca-rollen { grid-template-columns: minmax(0, 1fr) !important; }
+  .ca-zusagen { grid-template-columns: minmax(0, 1fr) !important; }
+  html.stil-comic .ca-zusage { min-height: 98px; padding-left: 112px; }
+  html.stil-comic .ca-zusage .ca-stempel { position: absolute; left: 0; top: 0; margin: 0; }
+  .ca-zusage-t { min-height: 0 !important; }
+}

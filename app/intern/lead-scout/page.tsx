@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
 import LeadScoutTool from "@/components/LeadScoutTool";
 
 // Bewusst NICHT indexierbar und nirgends verlinkt — reines internes Tool.
@@ -9,12 +10,14 @@ export const metadata: Metadata = {
 
 export default function LeadScoutPage() {
   return (
-    <main className="relative min-h-screen pt-32 pb-24">
+    <main className="relative min-h-screen pt-16 pb-24">
+      {/* Bisherige strukturierte Daten – auf Unterseiten unverändert */}
+      <JsonLd />
       <div className="mx-auto max-w-3xl px-6 lg:px-8">
-        <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-signal-500">
+        <p className="text-small text-fg-muted">
           Internes Tool
         </p>
-        <h1 className="mt-3 font-mono text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        <h1 className="mt-3 text-h2 font-semibold text-fg">
           Lead Scout
         </h1>
         <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-white/55">

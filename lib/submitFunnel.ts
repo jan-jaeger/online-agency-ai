@@ -1,41 +1,43 @@
-import { FunnelPayload } from "./types";
+import type { FunnelPayload, ReportRequestPayload } from "./types";
 
 /**
- * Platzhalter für die spätere Anbindung an Make.com (ehemals Integromat).
- *
- * So wird's produktiv geschaltet:
- * 1. In Make.com ein "Custom Webhook" als Trigger-Modul anlegen.
- * 2. Die generierte Webhook-URL in die Umgebungsvariable
- *    NEXT_PUBLIC_MAKE_WEBHOOK_URL eintragen (.env.local).
- * 3. Den Fetch-Aufruf unten aktivieren (bereits vorbereitet).
- *
- * Bis dahin wird das Payload nur in der Konsole geloggt, damit das
- * Formular sich vollständig durchklicken lässt, ohne Requests zu senden.
+ * Versand an Make.com – immer über unseren Server, die Webhook-Adresse steht nie im Browser-Code.
+ * Jede Nachricht trägt ein Feld «ereignis», damit Make.com verzweigen kann:
+ *  - anfrage_gesendet     Anfrage über den 4-Schritte-Funnel – über /api/anfrage
+ *  - bericht_angefordert  ausführlicher Bericht gegen E-Mail (Analyse oder Vergleich) – über /api/bericht
+ * Auf dem Server gilt die Bremse pro IP; dort wird «ereignis» gesetzt und an den Webhook
+ * (MAKE_WEBHOOK_URL) weitergeleitet. Ohne Webhook-Adresse: kein Versand (nur für lokale Tests).
+ * Keine Konsolen-Ausgabe von Formulardaten.
+ * Aufbau der Felder und E-Mail-Vorlage: VEROEFFENTLICHUNG.md, vorlagen/bericht-email.html
  */
-export async function submitFunnelToWebhook(
-  payload: FunnelPayload
-): Promise<{ ok: boolean }> {
-  const webhookUrl = process.env.NEXT_PUBLIC_MAKE_WEBHOOK_URL;
-
-  // eslint-disable-next-line no-console
-  console.log("[online-Agency.ai] Funnel-Payload (JSON):", JSON.stringify(payload, null, 2));
-
-  if (!webhookUrl) {
-    // Kein Webhook konfiguriert -> Simulation, kein Netzwerk-Call.
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    return { ok: true };
-  }
-
+export async function submitFunnelToWebhook(payload: FunnelPayload): Promise<{ ok: boolean }> {
   try {
-    const response = await fetch(webhookUrl, {
+    const res = await fetch("/api/anfrage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    return { ok: response.ok };
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error("[online-Agency.ai] Webhook-Fehler:", error);
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean };
+    return { ok: res.ok && Boolean(json.ok) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * Bericht anfordern: über unseren Server (/api/bericht), dort gilt die Bremse pro IP.
+ * grenze = true, wenn die Grenze erreicht ist (freundlicher Hinweis statt Fehler).
+ */
+export async function submitReportRequest(payload: ReportRequestPayload): Promise<{ ok: boolean; grenze?: boolean }> {
+  try {
+    const res = await fetch("/api/bericht", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean; grenze?: boolean };
+    return { ok: res.ok && Boolean(json.ok), grenze: Boolean(json.grenze) };
+  } catch {
     return { ok: false };
   }
 }

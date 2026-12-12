@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LOCATIONS } from "@/lib/locations";
 import { applySeoOverride } from "@/lib/seoOverrides";
+import JsonLd from "@/components/JsonLd";
+import { HeroVisual } from "@/components/Hero";
+import SubHeroLead from "@/components/SubHeroLead";
 
 const seo = applySeoOverride("/standorte", {
   title: "Standorte",
@@ -34,38 +37,51 @@ export const metadata: Metadata = {
 
 export default function StandorteOverviewPage() {
   return (
-    <main>
-      <div className="mx-auto max-w-4xl px-6 pb-24 pt-36 lg:px-8">
-        <div className="border-b border-white/10 pb-6">
-          <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-signal-500">
-            Standorte
-          </p>
-          <h1 className="mt-2 font-mono text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Wo wir tätig sind
-          </h1>
-        </div>
+    <main className="ca-seite">
+      {/* Bisherige strukturierte Daten – auf Unterseiten unverändert */}
+      <JsonLd />
+      <div className="mx-auto max-w-content px-5 pb-24 pt-16 sm:px-8 lg:px-12">
+        {/* Kopfbereich: Analyse-Feld (Quelle: Seite /standorte) */}
+        <SubHeroLead
+          button="Kostenlos prüfen"
+          kontext={{ leistung: null, stadt: null }}
+          text={
+            <>
+              <div className="border-b border-line pb-6">
+                <p className="ca-label text-small text-fg-muted">
+                  Standorte
+                </p>
+                <h1 className="mt-4 text-h2 font-semibold text-fg">
+                  Wo wir tätig sind
+                </h1>
+              </div>
 
-        <p className="mt-8 max-w-2xl leading-relaxed text-white/60">
-          online-Agency.ai arbeitet komplett standortunabhängig — unser Team
-          betreut Unternehmen in ganz Deutschland und international. Wähle
-          deinen Standort für zugeschnittene Informationen zu SEO,
-          Webdesign, SEA und E-Commerce.
-        </p>
+              <p className="mt-8 max-w-2xl leading-relaxed text-fg-muted">
+                online-Agency.ai arbeitet komplett standortunabhängig — unser Team
+                betreut Unternehmen in ganz Deutschland und international. Wähle
+                deinen Standort für zugeschnittene Informationen zu SEO,
+                Webdesign, SEA und E-Commerce.
+              </p>
+            </>
+          }
+          danach={null}
+          visual={<HeroVisual name="topo" />}
+        />
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="ca-raster mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {LOCATIONS.map((location) => (
             <Link
               key={location.slug}
               href={`/standorte/${location.slug}`}
-              className="group rounded-xl border border-white/10 bg-void-950/60 p-6 transition-all hover:-translate-y-0.5 hover:border-signal-500/40 hover:shadow-glow-sm"
+              className="ca-panel ca-panel-hover group rounded-md border border-line bg-ink-800 p-6 transition-colors hover:border-signal"
             >
-              <p className="font-mono text-lg font-semibold text-white group-hover:text-signal-400">
+              <p className="text-[1.25rem] font-semibold text-fg group-hover:text-signal">
                 {location.name}
               </p>
-              <p className="mt-1 text-[13px] text-white/45">
+              <p className="mt-1 text-[13px] text-fg-muted">
                 {location.region}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1 font-mono text-[13px] font-semibold text-signal-400">
+              <span className="mt-4 inline-flex items-center gap-1 text-[0.9375rem] font-medium text-signal">
                 Zum Standort
                 <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
                   →

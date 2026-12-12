@@ -1,36 +1,64 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import Script from "next/script";
+import { CONSENT_SCRIPT, GA_ID } from "@/lib/consentMode";
 import "./globals.css";
-import CustomCursor from "@/components/CustomCursor";
-import MouseGlow from "@/components/MouseGlow";
-import JsonLd from "@/components/JsonLd";
+import "./comic.css";
+import "./akzente.css";
+import "./cursor.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ScrollProgress from "@/components/ScrollProgress";
-import SectionNav from "@/components/SectionNav";
-import ExitIntentModal from "@/components/ExitIntentModal";
+import SiteRails from "@/components/SiteRails";
+import MobileBar from "@/components/MobileBar";
+import RevealObserver from "@/components/RevealObserver";
+import FunnelOverlay from "@/components/FunnelOverlay";
+import MagneticButtons from "@/components/MagneticButtons";
+import ComicChrome from "@/components/comic/ComicChrome";
+import ComicFooter from "@/components/comic/ComicFooter";
+import Variant from "@/components/comic/Variant";
 import { applySeoOverride } from "@/lib/seoOverrides";
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jetbrains",
+// Schriften lokal (Geist, SIL Open Font License) – kein Abruf bei Google
+const geist = localFont({
+  src: "./fonts/Geist-Variable.woff2",
+  variable: "--font-geist",
+  weight: "100 900",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+const geistMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
   display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://www.online-agency.ai";
 
+// Standard (ohne Parameter): comic-mix, Druckfarbe Gelb, Logo A – steht schon im HTML (Klassen am <html>).
+// Schalter, alle nicht indexierbar: ?stil=comic (ganze Seite Comic), ?stil=klassisch (alte Fassung),
+// ?akzent=gruen|pink|lila, ?team=a|b|c, ?koernung=aus (nur klassisch), ?cursor=aus (Comic-Mauszeiger aus).
+const HEAD_SCRIPT = [
+  "var d=document.documentElement,L=d.classList,q=location.search,p=location.pathname,t=false;L.add('js');",
+  "try{if(sessionStorage.getItem('oa-intro'))L.add('intro-seen');sessionStorage.setItem('oa-intro','1')}catch(e){}",
+  "var sm=/[?&]stil=(comic|comic-mix|klassisch)(&|$)/.exec(q),c=sm?sm[1]:'';if(c&&c!=='comic-mix')t=true;",
+  "try{if(p==='/danke'){if(!c)c=sessionStorage.getItem('oa-stil')||''}else if(c)sessionStorage.setItem('oa-stil',c);else sessionStorage.removeItem('oa-stil')}catch(e){}",
+  "if(c==='klassisch'){L.remove('stil-comic','comic-mix','logo-a','akzent-druck')}else{if(c==='comic'){L.remove('comic-mix');L.add('comic-voll')}",
+  "try{if(localStorage.getItem('oa-sidekick')==='zu')L.add('sk-zu')}catch(e){}",
+  "if(p==='/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.setAttribute('imagesrcset','/img/comic/titel-klein-tusche.png 900w, /img/comic/titel-tusche.png 1600w');l.setAttribute('imagesizes','(min-width: 1024px) 60vw, 100vw');l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}",
+  "var a=/[?&]akzent=(gruen|gelb|pink|lila)(&|$)/.exec(q);if(a){t=true;if(a[1]!=='gelb'){L.remove('akzent-druck');if(a[1]!=='gruen')L.add('akzent-'+a[1])}else L.add('akzent-druck')}",
+  "var m=/[?&]team=(a|b|c)(&|$)/.exec(q);L.add('team-'+(m?m[1]:'b'));if(m)t=true;",
+  "if(/[?&]cursor=aus(&|$)/.test(q)){t=true;L.remove('cur-an')}",
+  "var k=c==='klassisch'&&p==='/';if(k){if(/[?&]koernung=aus(&|$)/.test(q))t=true;else L.add('koernung')}",
+  "if(t){var r=document.createElement('meta');r.name='robots';r.content='noindex, nofollow';document.head.appendChild(r)}",
+  "if(k&&matchMedia('(min-width:1024px) and (prefers-reduced-motion:no-preference)').matches)L.add('motion')",
+].join("");
+
 const homeSeo = applySeoOverride("/", {
   title: "online-Agency.ai | KI-Speed trifft schlüsselfertige Umsetzung",
   description:
-    "Erhalte in 30 Sekunden deine kostenlose KI-Analyse für SEO, GEO, SEA, Webdesign und E-Commerce. Schlüsselfertige Umsetzung durch deinen persönlichen Ansprechpartner.",
+    "Erhalte in wenigen Sekunden deine kostenlose KI-Analyse für SEO, GEO, SEA, Webdesign und E-Commerce. Schlüsselfertige Umsetzung durch deinen persönlichen Ansprechpartner.",
   keywords: [
     "KI-Analyse",
     "SEO Agentur",
@@ -95,12 +123,17 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
   },
-  // Favicon/App-Icons werden ausschließlich über Datei-Konventionen erzeugt:
-  // app/favicon.ico, app/icon.tsx (mehrere Größen via generateImageMetadata)
-  // und app/apple-icon.png. Ein manueller `icons`-Eintrag hier würde von
-  // Next.js ignoriert, sobald Icon-Dateien im app/-Verzeichnis existieren
-  // (datei-basierte Metadata hat laut Next.js-Doku immer Vorrang).
+  // Favicon und App-Symbol über Datei-Konventionen: app/favicon.ico (16, 32), app/icon.svg,
+  // app/apple-icon.png (180), app/manifest.ts mit public/icon-192.png und icon-512.png.
+  // Vereinfachtes Logo A: klein nur die gelbe Sprechblase, groß mit «o».
 };
+
+export const viewport: Viewport = {
+  themeColor: "#F6F3EC",
+};
+
+/** Monat und Jahr der «Ausgabe» im Footer (beim Bau; im Browser läuft der Monat automatisch mit) */
+const AUSGABE = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date());
 
 export default function RootLayout({
   children,
@@ -108,22 +141,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="de" className={`${jetbrainsMono.variable} ${inter.variable}`}>
+    <html lang="de" className={`${geist.variable} ${geistMono.variable} stil-comic comic-mix logo-a akzent-druck cur-an`} suppressHydrationWarning>
       <head>
-        {/* 1. Usercentrics Live CMP Loader */}
-        <script
-          id="usercentrics-cmp"
-          src="https://web.cmp.usercentrics.eu/ui/loader.js"
-          data-settings-id="hmlKkQse8XjAOg"
-          async
-        />
+        {/* Kennzeichnet JavaScript und setzt die Schalter über die Adresse
+            (?stil=comic|klassisch, ?akzent=, ?team=, ?koernung=aus, ?cursor=aus – nicht indexierbar) */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
 
-        {/* 2. Google Analytics 4 (Durch type="text/plain" & data-usercentrics von Usercentrics geschützt) */}
+        {/* Google Consent Mode v2: Standard «denied» VOR Google Analytics, Updates aus Usercentrics,
+            Widerruf ohne Neuladen (lib/consentMode.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
+
+        {/* Google Analytics 4: bleibt als type="text/plain" blockiert, bis Usercentrics nach
+            Einwilligung den Dienst «Google Analytics» freigibt. */}
         <script
           type="text/plain"
           data-usercentrics="Google Analytics"
           async
-          src="https://www.googletagmanager.com/gtag/js?id=G-Q7NLFK76LC"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
         />
         <script
           type="text/plain"
@@ -132,22 +166,46 @@ export default function RootLayout({
             __html: `
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
+              if (window.oaSetzeMessung) window.oaSetzeMessung(true);
               gtag('js', new Date());
-              gtag('config', 'G-Q7NLFK76LC');
+              gtag('config', '${GA_ID}');
             `,
           }}
         />
       </head>
-      <body className="font-sans antialiased bg-void-900 text-white selection:bg-signal-500/30">
-        <ScrollProgress />
-        <SectionNav />
-        <ExitIntentModal />
-        <JsonLd />
-        <MouseGlow />
-        <CustomCursor />
-        <Header />
-        {children}
-        <Footer />
+      <body className="bg-ink-950 font-sans text-body text-fg antialiased">
+        <a
+          href="#inhalt"
+          className="sr-only z-[60] rounded-sm bg-signal px-4 py-3 font-semibold text-on-signal focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Zum Inhalt springen
+        </a>
+        <SiteRails />
+        <div className="site-frame pb-[68px] xl:px-[var(--rail)] xl:pb-0">
+          <Header />
+          <ComicChrome />
+          <div id="inhalt">{children}</div>
+          {/* Footer: im Comic-Stil die «Rückseite eines Comicheftes», bei ?stil=klassisch der alte */}
+          <Variant only="comic">
+            <ComicFooter ausgabe={AUSGABE} />
+          </Variant>
+          <Variant only="std">
+            <Footer />
+          </Variant>
+        </div>
+        <MobileBar />
+        <RevealObserver />
+        <FunnelOverlay />
+        <MagneticButtons />
+
+        {/* Usercentrics (Einwilligung): wird erst nach dem Laden der Seite
+            nachgeladen. Einstellungen und Einwilligungslogik unverändert. */}
+        <Script
+          id="usercentrics-cmp"
+          src="https://web.cmp.usercentrics.eu/ui/loader.js"
+          data-settings-id="hmlKkQse8XjAOg"
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );

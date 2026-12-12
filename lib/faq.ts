@@ -6,7 +6,7 @@ export interface FaqItem {
 export const FAQS: FaqItem[] = [
   {
     q: "Wie schnell wird mein System wirklich umgesetzt?",
-    a: "Nach der KI-Analyse meldet sich dein persönlicher Ansprechpartner innerhalb von 48 Stunden mit einem konkreten Umsetzungsplan. Je nach gewähltem Tempo (Express, 7 Tage oder 30 Tage) geht dein System entsprechend live — garantiert.",
+    a: "Nach der KI-Analyse meldet sich dein persönlicher Ansprechpartner innerhalb von 48 Stunden mit einem konkreten Umsetzungsplan. Den Zeitrahmen der Umsetzung legen wir gemeinsam fest.",
   },
   {
     q: "Was kostet mich die KI-Analyse?",
@@ -17,8 +17,8 @@ export const FAQS: FaqItem[] = [
     a: "Nein. Anders als bei reinen KI-Tools bekommst du keine losen Dateien, die du selbst zusammensetzen musst. Dein Ansprechpartner übernimmt Entwicklung, Design und das Live-Schalten komplett für dich.",
   },
   {
-    q: "Was passiert, wenn die 48-Stunden-Garantie nicht eingehalten wird?",
-    a: "Die 48-Stunden-Garantie bezieht sich auf die erste persönliche Rückmeldung deines Ansprechpartners nach der Analyse, nicht auf komplexe Großprojekte. Bei Express-Buchungen mit klarem Rahmen ist auch die vollständige Umsetzung in diesem Zeitfenster möglich.",
+    q: "Was bedeuten die 48 Stunden genau?",
+    a: "Die 48 Stunden beziehen sich auf die erste persönliche Rückmeldung deines Ansprechpartners nach der Analyse – nicht auf die fertige Umsetzung. Den Zeitrahmen dafür legen wir gemeinsam fest.",
   },
   {
     q: "Für welche Projekte eignet sich online-Agency.ai?",

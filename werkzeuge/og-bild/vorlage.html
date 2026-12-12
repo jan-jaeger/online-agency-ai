@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Geist;src:url(../../app/fonts/Geist-Variable.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#F6F3EC;font-family:Geist;color:#111;position:relative}
+.dots{background-image:radial-gradient(#111 1.1px,transparent 1.4px);background-size:7px 7px}
+.logo{position:absolute;left:56px;top:46px;display:flex;align-items:center;gap:14px;font-size:34px;font-weight:800;letter-spacing:-0.02em}
+.logo .m{position:relative;padding:0 .08em;isolation:isolate}.logo .m::before{content:"";position:absolute;z-index:-1;inset:.2em -.04em .04em;background:#FFE600;transform:skewX(-9deg) rotate(-1.5deg)}
+.logo .ai{color:#3A3631;font-weight:700}
+.cap{position:absolute;left:56px;top:160px;width:600px;background:#FFE600;border:5px solid #111;box-shadow:10px 10px 0 #111;padding:28px 30px 30px;transform:rotate(-1deg)}
+h1{font-size:60px;white-space:nowrap;line-height:.92;font-weight:900;letter-spacing:-0.045em}
+.sub{margin-top:16px;font-size:28px;font-weight:600;letter-spacing:-0.01em}
+.chip{position:absolute;left:56px;top:462px;display:flex;align-items:center;gap:16px;background:#fff;border:4px solid #111;box-shadow:6px 6px 0 #111;padding:12px 20px;font-size:25px;font-weight:700}
+.chip b{background:#111;color:#FFE600;padding:4px 12px;font-weight:800}
+.panel{position:absolute;left:716px;top:40px;width:444px;height:550px}
+.shadow{position:absolute;inset:0;transform:translate(14px,14px);clip-path:polygon(4% 0,100% 2%,97% 100%,0 98%)}
+.frame{position:absolute;inset:0;background:#111;clip-path:polygon(4% 0,100% 2%,97% 100%,0 98%)}
+.img{position:absolute;inset:7px;background:#fff;clip-path:polygon(4% 0,100% 1.6%,97.3% 100%,0 98.4%);overflow:hidden}
+.ton{position:absolute;inset:0;background:#FFE600;-webkit-mask:url(../../public/img/comic/titel-ton.png) 58% 62%/cover no-repeat}
+.tu{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 62%}
+.gutter{position:absolute;left:680px;top:40px;width:14px;height:550px}
+</style>
+<div class="logo"><svg viewBox="0 0 42 42" width="58" height="58"><path d="M9 4h22a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H19l-9 7.5 1.6-7.5H9a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" transform="translate(2.5 2.5)" fill="#111"/><path d="M9 4h22a6 6 0 0 1 6 6v13a6 6 0 0 1-6 6H19l-9 7.5 1.6-7.5H9a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" fill="#FFE600" stroke="#111" stroke-width="3" stroke-linejoin="round"/><text x="20" y="22.2" text-anchor="middle" font-family="Geist" font-weight="900" font-size="15.5" letter-spacing="-0.6" fill="#111">oa</text></svg><span>online-<span class="m">Agency</span><span class="ai">.ai</span></span></div>
+<div class="cap"><h1>Mehr Sichtbarkeit.<br>Mehr Anfragen.</h1><p class="sub">Von Spezialisten, die von überall liefern.</p></div>
+<div class="chip"><b>Kostenlose Analyse</b><span>Antwort in 48 h</span></div>
+<div class="gutter dots"></div>
+<div class="panel"><div class="shadow dots"></div><div class="frame"></div><div class="img"><span class="ton"></span><img class="tu" src="../../public/img/comic/titel-tusche.png"></div></div>

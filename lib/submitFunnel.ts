@@ -1,40 +1,27 @@
 import type { FunnelPayload, ReportRequestPayload } from "./types";
 
 /**
- * Versand an Make.com (bestehender Webhook, Umgebungsvariable
- * NEXT_PUBLIC_MAKE_WEBHOOK_URL in .env.local). Jede Nachricht trägt ein Feld
- * «ereignis», damit Make.com verzweigen kann:
- *  - anfrage_gesendet     Anfrage über den 4-Schritte-Funnel
- *  - bericht_angefordert  ausführlicher Bericht gegen E-Mail (Analyse oder Vergleich) – geht
- *                         über /api/bericht (Server), damit die Bremse pro IP greift
- * Ohne Webhook-Adresse: kein Versand (nur für lokale Tests) – die Anfrage geht dann verloren.
+ * Versand an Make.com – immer über unseren Server, die Webhook-Adresse steht nie im Browser-Code.
+ * Jede Nachricht trägt ein Feld «ereignis», damit Make.com verzweigen kann:
+ *  - anfrage_gesendet     Anfrage über den 4-Schritte-Funnel – über /api/anfrage
+ *  - bericht_angefordert  ausführlicher Bericht gegen E-Mail (Analyse oder Vergleich) – über /api/bericht
+ * Auf dem Server gilt die Bremse pro IP; dort wird «ereignis» gesetzt und an den Webhook
+ * (MAKE_WEBHOOK_URL) weitergeleitet. Ohne Webhook-Adresse: kein Versand (nur für lokale Tests).
  * Keine Konsolen-Ausgabe von Formulardaten.
  * Aufbau der Felder und E-Mail-Vorlage: VEROEFFENTLICHUNG.md, vorlagen/bericht-email.html
  */
-async function send(payload: object): Promise<{ ok: boolean }> {
-  const webhookUrl = process.env.NEXT_PUBLIC_MAKE_WEBHOOK_URL;
-
-  if (!webhookUrl) {
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    return { ok: true };
-  }
-
+export async function submitFunnelToWebhook(payload: FunnelPayload): Promise<{ ok: boolean }> {
   try {
-    const response = await fetch(webhookUrl, {
+    const res = await fetch("/api/anfrage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    return { ok: response.ok };
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error("[online-Agency.ai] Webhook-Fehler:", error);
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean };
+    return { ok: res.ok && Boolean(json.ok) };
+  } catch {
     return { ok: false };
   }
-}
-
-export function submitFunnelToWebhook(payload: FunnelPayload) {
-  return send({ ereignis: "anfrage_gesendet", ...payload });
 }
 
 /**

@@ -29,13 +29,13 @@ Weitere Einstellungen in `lib/site.ts`:
 
 ## 2. Make.com
 
-Webhook-Adresse beim Hoster als `NEXT_PUBLIC_MAKE_WEBHOOK_URL` und `MAKE_WEBHOOK_URL`
-(gleicher Wert, siehe Abschnitt 6). Ohne Variable wird nur simuliert: Der Besucher sieht «gesendet», die Anfrage geht aber verloren. Formulardaten werden nie in die Konsole geschrieben.
-- Funnel (`anfrage_gesendet`): direkt aus dem Browser, `NEXT_PUBLIC_MAKE_WEBHOOK_URL`.
-- Bericht (`bericht_angefordert`) und Marken-Check: über unseren Server (`/api/bericht`,
-  `/api/marken-check`, mit Bremse pro IP), `MAKE_WEBHOOK_URL`, ersatzweise
-  `NEXT_PUBLIC_MAKE_WEBHOOK_URL`. Die Felder beim Bericht sind unverändert; im Szenario ändert
-  sich dadurch nichts.
+Webhook-Adresse beim Hoster als `MAKE_WEBHOOK_URL` (nur auf dem Server, siehe Abschnitt 6).
+Solange sie fehlt, nutzt der Server ersatzweise die alte Variable `NEXT_PUBLIC_MAKE_WEBHOOK_URL`.
+Die Adresse steht nie im Browser-Code. Ohne Variable wird nur simuliert: Der Besucher sieht «gesendet», die Anfrage geht aber verloren. Formulardaten werden nie in die Konsole geschrieben.
+- Alle drei Wege laufen über unseren Server, jeweils mit Bremse pro IP: Funnel
+  (`anfrage_gesendet`, `/api/anfrage`), Bericht (`bericht_angefordert`, `/api/bericht`) und
+  Marken-Check (`/api/marken-check`). Die Felder sind unverändert; im Szenario ändert sich
+  dadurch nichts.
 
 Alle Anfragen gehen an denselben Webhook. Im Szenario nach dem Feld `ereignis` verzweigen:
 
@@ -326,7 +326,7 @@ ergänzen und die neue Fassung auf `/datenschutz` übernehmen:
 | Usercentrics (Einwilligungsverwaltung), falls nicht enthalten | Einwilligungsentscheidung, Zeitpunkt, Geräte- und Browserdaten sowie IP-Adresse werden zum Nachweis der Einwilligung an Usercentrics übermittelt. |
 | Bericht per E-Mail | E-Mail-Adresse und Prüfergebnis werden für den Versand des Berichts genutzt; sie gehen über unseren Server (Hoster) an Make.com. Speicherdauer festlegen. `[PLATZHALTER Speicherdauer]` |
 | **Hubspot CRM entfernen** | Die heutige Datenschutzerklärung enthält einen Abschnitt «Hubspot CRM». Die Seite nutzt HubSpot nicht – im eRecht24-Generator abwählen. |
-| Schutz vor Missbrauch (Bremse pro IP) | Bei Analyse, Vergleich, Bericht und Marken-Check wird aus der IP-Adresse ein Prüfwert gebildet (SHA-256, täglich wechselnd), um höchstens 10 Nutzungen pro Stunde bzw. 30 pro Tag zuzulassen. Der Prüfwert verfällt nach spätestens 24 Stunden; die IP selbst wird nicht gespeichert. Falls Upstash genutzt wird: Upstash (Speicher, Region EU) ergänzen. |
+| Schutz vor Missbrauch (Bremse pro IP) | Bei Analyse, Vergleich, Anfrage-Funnel, Bericht und Marken-Check wird aus der IP-Adresse ein Prüfwert gebildet (SHA-256, täglich wechselnd), um höchstens 10 Nutzungen pro Stunde bzw. 30 pro Tag zuzulassen. Der Prüfwert verfällt nach spätestens 24 Stunden; die IP selbst wird nicht gespeichert. Falls Upstash genutzt wird: Upstash (Speicher, Region EU) ergänzen. |
 
 Die Einwilligungs- und Hinweistexte auf der Seite sind endgültig formuliert (Dezember 2026, ohne
 Markierung): Bericht-Formular `components/lead/ReportForm.tsx` (nennt «unseren Server und den
@@ -345,8 +345,8 @@ neu bereitstellen («Redeploy»), sonst gilt der alte Stand. Werte nie in Git od
 
 | Variable | Wofür | Production | Preview |
 |---|---|---|---|
-| `NEXT_PUBLIC_MAKE_WEBHOOK_URL` | Make-Webhook für den Funnel (bestehend) | echte Webhook-Adresse | **leer lassen** (dann wird nur simuliert) oder eine eigene Test-Webhook-Adresse, damit keine Test-Anfragen beim Team landen |
-| `MAKE_WEBHOOK_URL` | Make-Webhook für Bericht und Marken-Check (nur auf dem Server sichtbar) | gleiche Adresse wie oben | wie oben: leer oder Test-Webhook |
+| `MAKE_WEBHOOK_URL` | Make-Webhook für Funnel, Bericht und Marken-Check (nur auf dem Server sichtbar) | echte Webhook-Adresse | **leer lassen** (dann wird nur simuliert) oder eine eigene Test-Webhook-Adresse, damit keine Test-Anfragen beim Team landen |
+| `NEXT_PUBLIC_MAKE_WEBHOOK_URL` | alte Variable der bisherigen Seite; wird nur noch auf dem Server als Ersatz gelesen, wenn `MAKE_WEBHOOK_URL` fehlt | nach dem Anlegen von `MAKE_WEBHOOK_URL` löschen | leer lassen |
 | `LEADSCOUT_USER` | Benutzername für `/intern/lead-scout` | frei wählbar | frei wählbar (darf gleich sein) |
 | `LEADSCOUT_PASSWORD` | Passwort für `/intern/lead-scout` | langes, zufälliges Passwort (mind. 20 Zeichen, z. B. aus dem Passwort-Manager) | eigenes Passwort oder gleiches |
 | `UPSTASH_REDIS_REST_URL` | optional: zuverlässige Bremse (siehe 7b) | aus dem Upstash-Konto | optional, gleich oder leer |
@@ -364,7 +364,7 @@ Fehlen `LEADSCOUT_USER` oder `LEADSCOUT_PASSWORD`, ist `/intern/lead-scout` gesp
   `robots.txt` ausgeschlossen.
 - Abmelden: Browser schließen (so funktioniert diese Anmeldeart).
 
-### 7b. Bremse pro IP (Live-Analyse, Vergleich, Bericht, Marken-Check)
+### 7b. Bremse pro IP (Live-Analyse, Vergleich, Anfrage-Funnel, Bericht, Marken-Check)
 - **10 pro Stunde, 30 pro Tag**, je Bereich und IP-Adresse. Beim Vergleich zählt jede
   geprüfte Adresse einmal (ein Vergleich mit 3 Adressen = 3 Prüfungen). Abgewiesene Versuche
   zählen nicht mit.

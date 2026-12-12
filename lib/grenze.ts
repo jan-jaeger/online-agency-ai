@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Bremse pro IP-Adresse für Live-Analyse, Konkurrenz-Vergleich, Bericht und Marken-Check.
+ * Bremse pro IP-Adresse für Live-Analyse, Konkurrenz-Vergleich, Funnel-Anfrage, Bericht und Marken-Check.
  *
  * Grenzen je Bereich: 10 pro Stunde und 30 pro Tag (feste Zeitfenster).
  *
@@ -17,7 +17,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * Datenschutz: Die IP-Adresse wird nicht gespeichert, sondern nur ein Prüfwert (SHA-256) aus IP,
  * Bereich und Tag. Einträge verfallen nach spätestens 24 Stunden.
  */
-export type GrenzBereich = "analyse" | "bericht" | "marken-check";
+export type GrenzBereich = "analyse" | "anfrage" | "bericht" | "marken-check";
 
 export const GRENZEN = { proStunde: 10, proTag: 30 } as const;
 const STUNDE = 3_600_000;

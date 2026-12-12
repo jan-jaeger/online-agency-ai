@@ -79,8 +79,10 @@ Usercentrics). Bis dahin ist der Termin-Block ausgeblendet (VEROEFFENTLICHUNG.md
 
 ## Formularversand
 
-`lib/submitFunnel.ts` sendet das Anfrage-JSON an den Make.com-Webhook aus `NEXT_PUBLIC_MAKE_WEBHOOK_URL`
-(`.env.local`). Ohne Webhook wird der Versand nur simuliert. Neu im JSON: `website` und `message`
+`lib/submitFunnel.ts` sendet das Anfrage-JSON an unseren Server (`/api/anfrage`, Bremse pro IP),
+der es an den Make.com-Webhook aus `MAKE_WEBHOOK_URL` weiterleitet (`.env.local`; ersatzweise
+`NEXT_PUBLIC_MAKE_WEBHOOK_URL`). Die Webhook-Adresse steht nie im Browser-Code. Ohne Webhook wird
+der Versand nur simuliert. Neu im JSON: `website` und `message`
 (beide optional). Die Werte für `speed` sind gleich geblieben (`express-48h`, `sieben-tage`,
 `dreissig-tage`). Neu: Feld `ereignis` (`anfrage_gesendet` oder `bericht_angefordert`) und
 `quelle` (Button, Abschnitt, Seite, Einstiegsseite, UTM). Details: VEROEFFENTLICHUNG.md.
@@ -91,6 +93,7 @@ Usercentrics). Bis dahin ist der Termin-Block ausgeblendet (VEROEFFENTLICHUNG.md
 - Marken-Check: Upload über `/api/marken-check` (Ereignis `marken_check_angefordert`, Webhook `MAKE_WEBHOOK_URL`).
 - Umsatzrechner: rechnet im Browser; die Steigerung ist eine einstellbare Annahme.
 - Bericht anfordern: über `/api/bericht` an denselben Webhook (`MAKE_WEBHOOK_URL`, ersatzweise `NEXT_PUBLIC_MAKE_WEBHOOK_URL`).
+- Anfrage-Funnel: über `/api/anfrage` an denselben Webhook (Ereignis `anfrage_gesendet`).
 
 ## Schutz
 

@@ -20,7 +20,7 @@ import { track, type TrackEvent } from "@/lib/track";
  * variant="home": Texte der neuen Startseite.
  * variant="legacy": Schritt 1 mit den bisherigen Texten der Unterseiten
  * (diese Texte stehen im HTML der SEO-Unterseiten und bleiben unverändert).
- * Versand über lib/submitFunnel.ts (Make.com-Webhook, Ereignis «anfrage_gesendet»,
+ * Versand über lib/submitFunnel.ts → /api/anfrage (Server, dann Make.com-Webhook, Ereignis «anfrage_gesendet»,
  * mit Quelle: Button bzw. Abschnitt, Unterseite, UTM-Parameter). Nach dem Absenden:
  * Danke-Seite /danke mit Terminbuchung. Ereignisse funnel_schritt_1–4 nur nach Einwilligung
  * (Schritt 1 bei der ersten Antwort, nicht beim Öffnen).

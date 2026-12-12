@@ -1,7 +1,9 @@
 // Gesichter frei: Liegt im Startbereich etwas auf einem Gesicht der Team-Illustration?
-// Prüft Überschriften-Kasten, Analyse-Karte, Stern und Sprechblasen in 8 Breiten (360–1920 px).
+// Prüft Überschriften-Kasten, Analyse-Karte, Stern und Sprechblasen in 13 Breiten (320–1920 px),
+// dazu den Comic-Strip «So arbeiten wir» auf Handy und Tablet: dort liegt nichts auf den Bildern
+// (Textkasten über, Bildschirm unter dem Bild). ENGINE=webkit prüft mit der Safari-Engine.
 // Aufruf: node tools/faces.js [Adresse]   (Standard: http://localhost:3000)
-const { chromium } = require('playwright');
+const pw = require('playwright');
 const ausgabe = require('./lib/ausgabe');
 
 // Gesichtsflächen als Anteil des Titelbildes (links: Grafik & Design, rechts: SEO & Web)
@@ -9,11 +11,12 @@ const FACES = [{ n: 'links', x0: 0.40, x1: 0.54, y0: 0.34, y1: 0.57 }, { n: 'rec
 
 (async () => {
   const out = ausgabe('gesichter');
-  const b = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome' });
+  const en = process.env.ENGINE || 'chromium';
+  const b = await pw[en].launch(en === 'chromium' ? { channel: process.env.PW_CHANNEL || 'chrome' } : {});
   const base = process.argv[2] || 'http://localhost:3000';
   out.log('Gesichter frei –', base);
   let treffer = 0;
-  for (const w of [360, 390, 768, 1024, 1180, 1280, 1440, 1920]) {
+  for (const w of [320, 360, 375, 390, 414, 430, 768, 1024, 1180, 1280, 1440, 1470, 1920]) {
     const p = await b.newPage({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
     await p.goto(base + '/', { waitUntil: 'networkidle' });
     const r = await p.evaluate((FACES) => {
@@ -33,6 +36,21 @@ const FACES = [{ n: 'links', x0: 0.40, x1: 0.54, y0: 0.34, y1: 0.57 }, { n: 'rec
       }
       return hits;
     }, FACES);
+    const strip = await p.evaluate(() => {
+      if (innerWidth >= 1024) return [];
+      const hits = [];
+      document.querySelectorAll('.c-strip > li').forEach((li, i) => {
+        const img = li.querySelector('.c-img');
+        if (!img) return;
+        const ir = img.getBoundingClientRect();
+        li.querySelectorAll('.c-strip-cap, .c-screen, .c-bubble, .c-namensschild').forEach((el) => {
+          const q = el.getBoundingClientRect();
+          if (q.left < ir.right - 1 && q.right > ir.left + 1 && q.top < ir.bottom - 1 && q.bottom > ir.top + 1) hits.push(`Strip-Panel ${i + 1}: ${String(el.className).split(' ').find((c) => c.startsWith('c-'))} liegt auf dem Bild`);
+        });
+      });
+      return hits;
+    });
+    r.push(...strip);
     treffer += r.length;
     out.log(w + ' px', r.length ? 'TREFFER: ' + r.join(', ') : 'frei');
     await p.close();

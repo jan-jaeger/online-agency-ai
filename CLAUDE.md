@@ -74,6 +74,9 @@ Werkzeuge und Aufrufe: `README.md`, Abschnitt «Prüfwerkzeuge» (`tools/`).
 - Lighthouse (Handy): Leistung über 90, Barrierefreiheit 100. Messen mit der
   Produktionsversion und bei ruhigem Rechner.
 - Kontrast AA für alle Texte, kein Text auf Rasterpunkten, Gesichter frei.
+- Raster frei (`tools/raster.js`): kein Punktmuster über oder hinter Text, Tabellen und Feldern.
+- Handy (`tools/handy.js`, 320–430 px, Chromium und WebKit): kein seitliches Wischen, nichts
+  abgeschnitten (Logo, Leiste unten), Gesichter frei auch im Comic-Strip.
 - Seitenvergleich vorher/nachher (siehe SEO-Regeln).
 - Screenshots in `qa/` ablegen – der Ordner wird nicht committet (`.gitignore`).
 - Analytics nur nach Einwilligung über Usercentrics (Consent Mode v2, Standard «denied»).

@@ -107,3 +107,46 @@ Usercentrics wird erst nach dem Laden der Seite nachgeladen (`next/script`, `laz
 Google Analytics bleibt wie bisher als `type="text/plain"` blockiert, bis Usercentrics es nach Einwilligung freigibt.
 Die Einwilligungslogik ist unverändert. Ereignisse (`lib/track.ts`) werden nur gesendet, wenn Analytics
 freigegeben ist. Der Terminkalender wird erst nach Einwilligung für den Buchungsdienst eingebettet.
+
+## Prüfwerkzeuge (`tools/`)
+
+Werkzeuge für die Prüfungen nach jeder Änderung. Sie gehören nicht zur Website und werden von
+Vercel nicht gebraucht. Jedes Werkzeug zeigt sein Ergebnis im Terminal und legt es zusätzlich
+als Textdatei in `qa/pruefungen/` ab (`qa/` wird nicht committet). Voraussetzung: Google Chrome
+ist installiert.
+
+Einmalig einrichten:
+
+```bash
+cd tools && npm install && cd ..
+```
+
+Für die Messungen die Produktionsversion starten (in einem eigenen Terminal):
+
+```bash
+npm run build && npm run start
+```
+
+| Prüfung | Aufruf | Was geprüft wird |
+|---|---|---|
+| Seitenvergleich | siehe unten | Titel, Meta, JSON-LD, H1–H3 und Text in `<main>` aller Seiten vorher/nachher |
+| Rechtstext | `python3 tools/rechtstext.py qa/seiten/vorher qa/seiten/nachher` | Impressum und Datenschutz Wort für Wort unverändert |
+| Kontrast | `node tools/contrast.js http://localhost:3000` | alle sichtbaren Texte AA, kein Text auf Rasterpunkten (1440 und 390 px; andere Seite oder Breite: `node tools/contrast.js http://localhost:3000/impressum 390`) |
+| Gesichter | `node tools/faces.js` | im Startbereich liegt nichts auf einem Gesicht (360–1920 px) |
+| Kopfzeile | `ONLINE=1 node tools/headcheck.js` | Logo nie abgeschnitten, nichts überlappt (1024–1920 px, mit «Team online») |
+| Lighthouse | `bash tools/lighthouse.sh` | Leistung (Ziel über 90) und Barrierefreiheit (Ziel 100), Ergebnisse in `qa/lighthouse/` |
+
+Ohne Adresse prüfen die Werkzeuge `http://localhost:3000`. Läuft die Seite auf einem anderen
+Port, die Adresse anhängen, z. B. `node tools/faces.js http://localhost:3105`. Lighthouse nur
+bei ruhigem Rechner messen, sonst fallen die Werte zu niedrig aus.
+
+**Seitenvergleich vorher/nachher** (Pflicht bei Änderungen an Unterseiten):
+
+```bash
+npm run build && bash tools/seiten-sichern.sh vorher      # vor der Änderung
+# … Änderung …
+npm run build && bash tools/seiten-sichern.sh nachher     # nach der Änderung
+python3 tools/strengvergleich.py qa/seiten/vorher qa/seiten/nachher
+```
+
+Jede gemeldete Abweichung muss freigegeben sein; sonst zurücknehmen.

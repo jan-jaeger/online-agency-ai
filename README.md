@@ -121,7 +121,7 @@ ist installiert.
 Einmalig einrichten:
 
 ```bash
-cd tools && npm install && cd ..
+cd tools && npm install && npx playwright install webkit && cd ..
 ```
 
 Für die Messungen die Produktionsversion starten (in einem eigenen Terminal):
@@ -135,7 +135,9 @@ npm run build && npm run start
 | Seitenvergleich | siehe unten | Titel, Meta, JSON-LD, H1–H3 und Text in `<main>` aller Seiten vorher/nachher |
 | Rechtstext | `python3 tools/rechtstext.py qa/seiten/vorher qa/seiten/nachher` | Impressum und Datenschutz Wort für Wort unverändert |
 | Kontrast | `node tools/contrast.js http://localhost:3000` | alle sichtbaren Texte AA, kein Text auf Rasterpunkten (1440 und 390 px; andere Seite oder Breite: `node tools/contrast.js http://localhost:3000/impressum 390`) |
-| Gesichter | `node tools/faces.js` | im Startbereich liegt nichts auf einem Gesicht (360–1920 px) |
+| Gesichter | `node tools/faces.js` | im Startbereich liegt nichts auf einem Gesicht, im Comic-Strip liegt auf Handy und Tablet nichts auf den Bildern (13 Breiten, 320–1920 px; Safari-Engine: `ENGINE=webkit node tools/faces.js`) |
+| Raster frei | `node tools/raster.js` | kein Rastermuster über oder hinter Text, Tabellen und Formularfeldern – Startseite mit Analyse-Ergebnis, Bericht-Formular, «gesendet» und Vergleich, dazu vier Unterseiten (390 und 1024–1920 px; mit Animationen: `MOTION=1`, Safari-Engine: `ENGINE=webkit`) |
+| Handy | `node tools/handy.js` | kein seitliches Wischen (Überlauf), nichts abgeschnitten: Logo mit Abstand zum Rand, Leiste unten für jede Rolle vollständig (320–430 px, Chromium und WebKit, mit offenem Menü und Funnel; Bildschirmfotos nach `qa/handy/` mit `SCREENSHOTS=1`) |
 | Kopfzeile | `ONLINE=1 node tools/headcheck.js` | Logo nie abgeschnitten, nichts überlappt (1024–1920 px, mit «Team online») |
 | Lighthouse | `bash tools/lighthouse.sh` | Leistung (Ziel über 90) und Barrierefreiheit (Ziel 100), Ergebnisse in `qa/lighthouse/` |
 

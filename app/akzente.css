@@ -573,3 +573,48 @@ html.stil-comic .ca-karte .ca-nr { margin-left: 2px; }
   html.stil-comic .ca-zusage .ca-stempel { position: absolute; left: 0; top: 0; margin: 0; }
   .ca-zusage-t { min-height: 0 !important; }
 }
+
+/* ─── Handy-Korrekturen (fix-raster) ───
+   1. Rohrpost-Stationen: lange Wörter («Verteilzentrale») trennen statt die Spalte zu verbreitern
+   2. Comic-Strip unter 1024 px: Textkasten über dem Bild, Bild darunter, Bildschirm darunter –
+      nichts liegt auf den Gesichtern
+   3. Leiste unten: Namensschild ragt nicht mehr nach links über den Avatar
+   4. Sicherheitsnetz gegen seitliches Wischen (die Ursachen sind oben behoben) */
+.ca-rohr-stationen { grid-template-columns: minmax(0, 1fr); }
+.ca-station { min-width: 0; grid-template-columns: auto minmax(0, 1fr); }
+.ca-station-t, .ca-station-s { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 379px) {
+  .ca-rohr-feld { padding-left: 42px; }
+  .ca-station { column-gap: 10px; padding: 12px 12px; }
+  .ca-station::before { left: -19px; width: 16px; }
+}
+
+@media (max-width: 1023px) {
+  .c-strip-inner:not(.c-strip-screen):not(.c-rohrpost) { display: flex; flex-direction: column; min-height: 0; }
+  .c-strip-inner:not(.c-strip-screen):not(.c-rohrpost) > .c-strip-cap { position: relative; left: auto; top: auto; z-index: 2; order: -1; align-self: flex-start; margin: 14px 14px 0; }
+  .c-strip-inner:not(.c-strip-screen):not(.c-rohrpost) > .c-img { position: relative; inset: auto; order: 0; width: 100%; aspect-ratio: 4 / 3; margin-top: 14px; }
+  .c-s5 .c-img { --pos: 50% 10% !important; } /* Kopf mit Luft nach oben */
+  .c-strip-inner:not(.c-strip-screen):not(.c-rohrpost) > .c-screen { position: relative; left: auto; right: auto; bottom: auto; order: 1; align-self: flex-start; margin: 14px 14px 18px; }
+}
+
+.c-mbar-who { gap: 12px; }
+.c-mbar-blase-rahmen .c-namensschild { left: 0.35rem; max-width: calc(100% - 0.35rem); }
+@media (max-width: 359px) {
+  .c-mbar { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .c-mbar-who { gap: 10px; }
+  .c-mbar-cta { max-width: 100px; padding: 4px 10px; font-size: 0.8125rem; }
+  .c-mbar-blase { font-size: 0.75rem; }
+  .c-mbar-blase-rahmen .c-namensschild { font-size: 0.5625rem; }
+}
+
+.site-frame { overflow-x: clip; }
+
+/* ─── Analyse-Ergebnis und Bericht-Formular: vollflächiger, musterfreier Grund ───
+   Eigene Ebene über allen Rasterflächen (Abschnitts- und Panel-Schatten, Seitenleisten), damit
+   kein Punktmuster über oder hinter Tabelle, Text und Feldern liegt. Muster nur ausserhalb bzw.
+   im versetzten Schatten. Geprüft mit tools/raster.js. */
+html.stil-comic #ergebnis { position: relative; z-index: 1; isolation: isolate; }
+html.comic-mix .c-hero-ergebnis { z-index: 2; }
+html.stil-comic .c-hero-ergebnis .c-inner,
+html.stil-comic #ergebnis form,
+html.stil-comic #ergebnis :is(table, .ca-panel) { background-color: rgb(var(--c-ink-800)); }

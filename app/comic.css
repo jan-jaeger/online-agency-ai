@@ -650,7 +650,8 @@ html.comic-voll.c-anim main > section .grid-panel {
   transform: translateY(40px) rotate(-0.8deg);
   transition: opacity 0.55s ease calc(var(--i, 0) * 130ms), transform 0.75s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i, 0) * 130ms);
 }
-html.c-anim .c-panel:nth-child(even) { transform: translateX(46px) rotate(0.8deg); }
+/* senkrecht statt seitlich: ein seitlicher Versatz machte die Seite auf dem Handy breiter als den Bildschirm */
+html.c-anim .c-panel:nth-child(even) { transform: translateY(40px) rotate(0.8deg); }
 html.c-anim :is(.c-panel, main > section .grid-panel).c-in { opacity: 1; transform: none; }
 html.comic-mix.c-anim .c-hero-analyse { transform: translate(-36px, -46px) scale(0.8) rotate(-4deg); transition: opacity 0.3s ease 0.5s, transform 0.65s cubic-bezier(0.2, 1.5, 0.4, 1) 0.5s; }
 html.comic-mix.c-anim .c-hero-analyse .c-burst { transform: scale(0); transform-origin: 50% 50%; transition: transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) 0.45s; }
@@ -807,7 +808,7 @@ html.comic-mix .c-rueck::before { background-image: radial-gradient(circle, rgb(
 .c-heft.is-warten:not(.is-da) .c-preis { opacity: 0; }
 .c-heft.is-da .c-preis { animation: c-kleben 0.75s cubic-bezier(0.3, 1.3, 0.5, 1) 0.2s both; }
 @keyframes c-kleben {
-  0% { opacity: 0; transform: scale(1.8) rotate(-38deg); }
+  0% { opacity: 0; transform: scale(1.12) rotate(-38deg); } /* nicht größer: sonst ragt der Stempel über den Bildschirmrand */
   45% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
   62% { transform: scale(1.03) rotate(-15deg); }
   80% { transform: scale(0.99) rotate(-10.5deg); }

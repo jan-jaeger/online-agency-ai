@@ -74,13 +74,17 @@ Werkzeuge und Aufrufe: `README.md`, Abschnitt «Prüfwerkzeuge» (`tools/`).
 - Lighthouse (Handy): Leistung über 90, Barrierefreiheit 100. Messen mit der
   Produktionsversion und bei ruhigem Rechner.
 - Kontrast AA für alle Texte, kein Text auf Rasterpunkten, Gesichter frei.
+- Raster frei (`tools/raster.js`): kein Punktmuster über oder hinter Text, Tabellen und Feldern.
+- Handy (`tools/handy.js`, 320–430 px, Chromium und WebKit): kein seitliches Wischen, nichts
+  abgeschnitten (Logo, Leiste unten), Gesichter frei auch im Comic-Strip.
 - Seitenvergleich vorher/nachher (siehe SEO-Regeln).
 - Screenshots in `qa/` ablegen – der Ordner wird nicht committet (`.gitignore`).
 - Analytics nur nach Einwilligung über Usercentrics (Consent Mode v2, Standard «denied»).
 
 ## Offene Punkte
 
-- **Git-Autor nach dem Livegang umstellen:** Künftige Commits mit der GitHub-Ersatzadresse
-  von Jan statt mit dem Platzhalter `deine-echte-github-email@example.com` erstellen. Nur
-  lokal für dieses Repository (`git config --local user.email …`), bestehende Commits nicht
-  neu schreiben. Die Adresse steht in GitHub unter Settings → Emails.
+- ~~**Git-Autor nach dem Livegang umstellen**~~ – erledigt am 12.12.2026: Commits in diesem
+  Repository laufen lokal (`git config --local user.email`) mit der GitHub-Ersatzadresse
+  `315015216+jan-jaeger@users.noreply.github.com`. Bestehende Commits wurden nicht neu
+  geschrieben. In GitHub sind «Keep my email addresses private» und «Block command line
+  pushes that expose my email» eingeschaltet.

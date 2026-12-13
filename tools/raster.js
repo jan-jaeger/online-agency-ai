@@ -4,6 +4,7 @@
 // Bildpunkte innerhalb eines Text- oder Feldbereichs, ist das Muster dort sichtbar → Fund.
 // Zustände Startseite: vor der Analyse, Ergebnis, Bericht-Formular, Bericht gesendet, Vergleich.
 // Unterseiten: nur Grundzustand. Formulare gehen lokal ohne Webhook nirgendwohin.
+// Gegen eine Live-Adresse wird der Bericht nicht gesendet (keine Testformulare), siehe LIVE_ANALYSE.
 // Aufruf: node tools/raster.js [Adresse] [Breiten]
 //   Standard: http://localhost:3000, Breiten 390,1024,1180,1280,1366,1440,1470,1536,1680,1920
 //   MOTION=1: mit Animationen (sonst reduzierte Bewegung). ENGINE=webkit: Safari-Engine.
@@ -12,6 +13,8 @@ const pw = require('playwright');
 const ausgabe = require('./lib/ausgabe');
 
 const BASE = process.argv[2] || 'http://localhost:3000';
+// Gegen die Live-Seite: Analyse nur in diesen Breiten, Vergleich nur in der vorletzten; Bericht wird nie gesendet
+const LIVE_ANALYSE = (process.env.LIVE_ANALYSE || '390,1024,1470,1920').split(',').map(Number);
 const BREITEN = (process.argv[3] || '390,1024,1180,1280,1366,1440,1470,1536,1680,1920').split(',').map(Number);
 const SEITEN = (process.env.SEITEN || '/,/seo-geo,/grafikdesign,/standorte/basel,/standorte/balingen/meta-ads').split(',');
 const ENGINE = process.env.ENGINE || 'chromium';
@@ -172,16 +175,20 @@ async function pruefeZustand(p, out, wo, versuch = 0) {
       for (let y = 0; y < H; y += 800) { await p.evaluate((yy) => scrollTo(0, yy), y); await p.waitForTimeout(process.env.MOTION ? 250 : 40); }
       await p.waitForTimeout(process.env.MOTION ? 1500 : 200);
       let n = await pruefeZustand(p, out, `${W} px ${seite}`);
-      if (seite === '/') {
+      // Live: kein Formular absenden (Bericht), Analyse nur in wenigen Breiten (Grenze 10/Stunde)
+      const analyseHier = lokal || LIVE_ANALYSE.includes(W);
+      if (seite === '/' && analyseHier) {
         const f = p.locator('#start form[data-pruefen]').first();
         if (await f.count()) {
           await f.locator('input').first().fill('example.com');
           await f.locator('button[type=submit]').first().click();
-          await p.waitForSelector('#ergebnis form', { timeout: 40000 }).catch(() => {});
+          const da = await p.waitForSelector('#ergebnis form', { timeout: 40000 }).then(() => true, () => false);
+          if (!da) out.log(`  HINWEIS ${W} px: Analyse-Ergebnis ist nicht erschienen, Zustand nur teilweise geprüft`);
+          if (process.env.BILDER) await p.locator('#ergebnis').screenshot({ path: `${process.env.BILDER}/ergebnis-${W}.png` }).catch(() => {});
           await p.waitForTimeout(process.env.MOTION ? 2500 : 400);
           n += await pruefeZustand(p, out, `${W} px / Ergebnis + Bericht-Formular`);
           const bf = p.locator('#ergebnis form').first();
-          if (await bf.count()) {
+          if (lokal && (await bf.count())) {
             await bf.locator('input[type=email]').fill('test@example.com');
             await bf.locator('input[type=checkbox]').first().check({ force: true });
             await bf.locator('button[type=submit]').click();
@@ -190,7 +197,7 @@ async function pruefeZustand(p, out, wo, versuch = 0) {
           }
         }
         const v = p.locator('#pruefen form').first();
-        if (await v.count()) {
+        if ((lokal || W === LIVE_ANALYSE[LIVE_ANALYSE.length - 2]) && (await v.count())) {
           const felder = v.locator('input[inputmode=url], input[type=url]');
           const k = await felder.count();
           const werte = ['example.com', 'example.org', 'example.net'];

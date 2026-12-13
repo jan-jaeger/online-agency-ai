@@ -80,6 +80,8 @@ Werkzeuge und Aufrufe: `README.md`, Abschnitt «Prüfwerkzeuge» (`tools/`).
 - Seitenvergleich vorher/nachher (siehe SEO-Regeln).
 - Screenshots in `qa/` ablegen – der Ordner wird nicht committet (`.gitignore`).
 - Analytics nur nach Einwilligung über Usercentrics (Consent Mode v2, Standard «denied»).
+- Prüfwerkzeuge dürfen gegen die Live-Seite niemals Formulare absenden (Funnel, Bericht,
+  Marken-Check). Jede Anfrage löst dort eine echte Mail und eine Telegram-Nachricht aus.
 
 ## Offene Punkte
 
